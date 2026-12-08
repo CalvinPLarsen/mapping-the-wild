@@ -119,7 +119,7 @@ raw_gold <- leader |> filter(raw_rank == 1)
 
 ## The Hook: Every Trail Tells a Story (and Leaves a Review)
 
-Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the *shape* of the route?
+Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the shape of the route?
 
 I analyzed `r format(nrow(trails), big.mark = ",")` rated trails across `r nlevels(trails$park_name)` National Parks with a multiple regression model (ANCOVA) to separate each feature's effect. Here's what I found:
 
@@ -142,7 +142,7 @@ glimpse(raw)
 
 1. **Zero-review trails.** `r sum(raw$number_of_reviews == 0)` trails have no reviews and a placeholder rating of 0. Dropped.
 2. **Zero-length trails.** `r sum(raw$length_meters == 0)` trails list a length of 0 meters, a data entry error. Dropped.
-3. **Parks with few trails.** Some parks have only one to five rated trails (a few, like *Wolf Trap*, aren't National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.
+3. **Parks with few trails.** Some parks have only one to five rated trails (a few, like Wolf Trap, aren't National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.
 4. **Units.** Meters become miles (length) and feet (elevation gain) for a US audience, using the `units` package.
 
 ```{r}
@@ -202,7 +202,7 @@ trails |>
 
 **Left out on purpose:**
 
-- `number_of_reviews`: popularity is largely a *result* of high ratings.
+- `number_of_reviews`: popularity is largely a result of high ratings.
 - `city_name`: redundant with park.
 - `trail_name`: just an identifier.
 
@@ -217,7 +217,7 @@ fit <- lm(
 )
 ```
 
-The model explains about `r round(100 * summary(fit)$r.squared)`% of the variation in ratings (R² = `r r2(summary(fit)$r.squared, 3)`). That's expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features *shift* ratings, not predicting individual trails.
+The model explains about `r round(100 * summary(fit)$r.squared)`% of the variation in ratings (R² = `r r2(summary(fit)$r.squared, 3)`). That's expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features shift ratings, not predicting individual trails.
 
 ## Decoding the Model
 
@@ -337,11 +337,11 @@ landmark_tbl |>
   theme_trail()
 ```
 
-**The verdict:** A view on an out-and-back earns the most (`r r2(view_fx$estimate[1])` stars), but only on that route type. For a boost on *any* trail, waterfalls win (`r r2(wf[1])` stars). Wildlife comes last.
+**The verdict:** A view on an out-and-back earns the most (`r r2(view_fx$estimate[1])` stars), but only on that route type. For a boost on any trail, waterfalls win (`r r2(wf[1])` stars). Wildlife comes last.
 
 ## Leveling the Playing Field: Adjusted Park Leaderboards
 
-Raw averages favor parks full of easy, scenic walks. `emmeans` fixes this by estimating each park's rating for the *same* average trail, holding length, climb, difficulty, route type, and landmarks constant.
+Raw averages favor parks full of easy, scenic walks. `emmeans` fixes this by estimating each park's rating for the same average trail, holding length, climb, difficulty, route type, and landmarks constant.
 
 ```{r}
 #| label: park-emmeans
@@ -449,4 +449,4 @@ So what makes a National Park trail elite?
 - **Loops have a modest edge** over out-and-backs.
 - **Compare parks on equal footing,** and `r gold$park_name` is the gold standard.
 
-*All code is shown above; use the "Code" menu at the top to view or copy the full source.*
+All code is shown above; use the "Code" menu at the top to view or copy the full source.

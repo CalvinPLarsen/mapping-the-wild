@@ -2245,7 +2245,7 @@ vertical-align: -.125em;
 
 <section id="the-hook-every-trail-tells-a-story-and-leaves-a-review" class="level2">
 <h2 class="anchored" data-anchor-id="the-hook-every-trail-tells-a-story-and-leaves-a-review">The Hook: Every Trail Tells a Story (and Leaves a Review)</h2>
-<p>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the <em>shape</em> of the route?</p>
+<p>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the shape of the route?</p>
 <p>I analyzed 3,147 rated trails across 44 National Parks with a multiple regression model (ANCOVA) to separate each feature’s effect. Here’s what I found:</p>
 <ul>
 <li><strong>Views matter, but it depends on the route.</strong> On an out-and-back, a view is worth about 0.16 stars: it’s the payoff before you turn around. On loops and point-to-point routes, views add no measurable boost (interaction p = 0.020).</li>
@@ -2282,7 +2282,7 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 <ol type="1">
 <li><strong>Zero-review trails.</strong> 116 trails have no reviews and a placeholder rating of 0. Dropped.</li>
 <li><strong>Zero-length trails.</strong> 2 trails list a length of 0 meters, a data entry error. Dropped.</li>
-<li><strong>Parks with few trails.</strong> Some parks have only one to five rated trails (a few, like <em>Wolf Trap</em>, aren’t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</li>
+<li><strong>Parks with few trails.</strong> Some parks have only one to five rated trails (a few, like Wolf Trap, aren’t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</li>
 <li><strong>Units.</strong> Meters become miles (length) and feet (elevation gain) for a US audience, using the <code>units</code> package.</li>
 </ol>
 <div class="cell">
@@ -2418,7 +2418,7 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 </table>
 <p><strong>Left out on purpose:</strong></p>
 <ul>
-<li><code>number_of_reviews</code>: popularity is largely a <em>result</em> of high ratings.</li>
+<li><code>number_of_reviews</code>: popularity is largely a result of high ratings.</li>
 <li><code>city_name</code>: redundant with park.</li>
 <li><code>trail_name</code>: just an identifier.</li>
 </ul>
@@ -2432,7 +2432,7 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> trails</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The model explains about 18% of the variation in ratings (R² = 0.176). That’s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features <em>shift</em> ratings, not predicting individual trails.</p>
+<p>The model explains about 18% of the variation in ratings (R² = 0.176). That’s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features shift ratings, not predicting individual trails.</p>
 </section>
 </section>
 <section id="decoding-the-model" class="level2">
@@ -2819,12 +2819,12 @@ Figure 2: Estimated change in rating from each landmark (95% CI). The views eff
 </div>
 </div>
 </div>
-<p><strong>The verdict:</strong> A view on an out-and-back earns the most (0.16 stars), but only on that route type. For a boost on <em>any</em> trail, waterfalls win (0.10 stars). Wildlife comes last.</p>
+<p><strong>The verdict:</strong> A view on an out-and-back earns the most (0.16 stars), but only on that route type. For a boost on any trail, waterfalls win (0.10 stars). Wildlife comes last.</p>
 </section>
 </section>
 <section id="leveling-the-playing-field-adjusted-park-leaderboards" class="level2">
 <h2 class="anchored" data-anchor-id="leveling-the-playing-field-adjusted-park-leaderboards">Leveling the Playing Field: Adjusted Park Leaderboards</h2>
-<p>Raw averages favor parks full of easy, scenic walks. <code>emmeans</code> fixes this by estimating each park’s rating for the <em>same</em> average trail, holding length, climb, difficulty, route type, and landmarks constant.</p>
+<p>Raw averages favor parks full of easy, scenic walks. <code>emmeans</code> fixes this by estimating each park’s rating for the same average trail, holding length, climb, difficulty, route type, and landmarks constant.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>park_em <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> park_name) <span class="sc">|&gt;</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
@@ -3046,7 +3046,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <li><strong>Loops have a modest edge</strong> over out-and-backs.</li>
 <li><strong>Compare parks on equal footing,</strong> and Canyonlands National Park is the gold standard.</li>
 </ul>
-<p><em>All code is shown above; use the “Code” menu at the top to view or copy the full source.</em></p>
+<p>All code is shown above; use the “Code” menu at the top to view or copy the full source.</p>
 <!-- -->
 
 </section>
@@ -3625,7 +3625,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-123"><a href="#cb17-123" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-124"><a href="#cb17-124" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Hook: Every Trail Tells a Story (and Leaves a Review)</span></span>
 <span id="cb17-125"><a href="#cb17-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-126"><a href="#cb17-126" aria-hidden="true" tabindex="-1"></a>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the *shape* of the route?</span>
+<span id="cb17-126"><a href="#cb17-126" aria-hidden="true" tabindex="-1"></a>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the shape of the route?</span>
 <span id="cb17-127"><a href="#cb17-127" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-128"><a href="#cb17-128" aria-hidden="true" tabindex="-1"></a>I analyzed <span class="in">`r format(nrow(trails), big.mark = &quot;,&quot;)`</span> rated trails across <span class="in">`r nlevels(trails$park_name)`</span> National Parks with a multiple regression model (ANCOVA) to separate each feature&#39;s effect. Here&#39;s what I found:</span>
 <span id="cb17-129"><a href="#cb17-129" aria-hidden="true" tabindex="-1"></a></span>
@@ -3648,7 +3648,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-148"><a href="#cb17-148" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-149"><a href="#cb17-149" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Zero-review trails.** <span class="in">`r sum(raw$number_of_reviews == 0)`</span> trails have no reviews and a placeholder rating of 0. Dropped.</span>
 <span id="cb17-150"><a href="#cb17-150" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Zero-length trails.** <span class="in">`r sum(raw$length_meters == 0)`</span> trails list a length of 0 meters, a data entry error. Dropped.</span>
-<span id="cb17-151"><a href="#cb17-151" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Parks with few trails.** Some parks have only one to five rated trails (a few, like *Wolf Trap*, aren&#39;t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</span>
+<span id="cb17-151"><a href="#cb17-151" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Parks with few trails.** Some parks have only one to five rated trails (a few, like Wolf Trap, aren&#39;t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</span>
 <span id="cb17-152"><a href="#cb17-152" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Units.** Meters become miles (length) and feet (elevation gain) for a US audience, using the <span class="in">`units`</span> package.</span>
 <span id="cb17-153"><a href="#cb17-153" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-156"><a href="#cb17-156" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
@@ -3708,7 +3708,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-212"><a href="#cb17-212" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-213"><a href="#cb17-213" aria-hidden="true" tabindex="-1"></a>**Left out on purpose:**</span>
 <span id="cb17-214"><a href="#cb17-214" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-215"><a href="#cb17-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`number_of_reviews`</span>: popularity is largely a *result* of high ratings.</span>
+<span id="cb17-215"><a href="#cb17-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`number_of_reviews`</span>: popularity is largely a result of high ratings.</span>
 <span id="cb17-216"><a href="#cb17-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`city_name`</span>: redundant with park.</span>
 <span id="cb17-217"><a href="#cb17-217" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`trail_name`</span>: just an identifier.</span>
 <span id="cb17-218"><a href="#cb17-218" aria-hidden="true" tabindex="-1"></a></span>
@@ -3723,7 +3723,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-229"><a href="#cb17-229" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb17-230"><a href="#cb17-230" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb17-231"><a href="#cb17-231" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-232"><a href="#cb17-232" aria-hidden="true" tabindex="-1"></a>The model explains about <span class="in">`r round(100 * summary(fit)$r.squared)`</span>% of the variation in ratings (R² = <span class="in">`r r2(summary(fit)$r.squared, 3)`</span>). That&#39;s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features *shift* ratings, not predicting individual trails.</span>
+<span id="cb17-232"><a href="#cb17-232" aria-hidden="true" tabindex="-1"></a>The model explains about <span class="in">`r round(100 * summary(fit)$r.squared)`</span>% of the variation in ratings (R² = <span class="in">`r r2(summary(fit)$r.squared, 3)`</span>). That&#39;s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features shift ratings, not predicting individual trails.</span>
 <span id="cb17-233"><a href="#cb17-233" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-234"><a href="#cb17-234" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decoding the Model</span></span>
 <span id="cb17-235"><a href="#cb17-235" aria-hidden="true" tabindex="-1"></a></span>
@@ -3843,11 +3843,11 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-361"><a href="#cb17-361" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>()</span>
 <span id="cb17-362"><a href="#cb17-362" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb17-363"><a href="#cb17-363" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-364"><a href="#cb17-364" aria-hidden="true" tabindex="-1"></a>**The verdict:** A view on an out-and-back earns the most (<span class="in">`r r2(view_fx$estimate[1])`</span> stars), but only on that route type. For a boost on *any* trail, waterfalls win (<span class="in">`r r2(wf[1])`</span> stars). Wildlife comes last.</span>
+<span id="cb17-364"><a href="#cb17-364" aria-hidden="true" tabindex="-1"></a>**The verdict:** A view on an out-and-back earns the most (<span class="in">`r r2(view_fx$estimate[1])`</span> stars), but only on that route type. For a boost on any trail, waterfalls win (<span class="in">`r r2(wf[1])`</span> stars). Wildlife comes last.</span>
 <span id="cb17-365"><a href="#cb17-365" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-366"><a href="#cb17-366" aria-hidden="true" tabindex="-1"></a><span class="fu">## Leveling the Playing Field: Adjusted Park Leaderboards</span></span>
 <span id="cb17-367"><a href="#cb17-367" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-368"><a href="#cb17-368" aria-hidden="true" tabindex="-1"></a>Raw averages favor parks full of easy, scenic walks. <span class="in">`emmeans`</span> fixes this by estimating each park&#39;s rating for the *same* average trail, holding length, climb, difficulty, route type, and landmarks constant.</span>
+<span id="cb17-368"><a href="#cb17-368" aria-hidden="true" tabindex="-1"></a>Raw averages favor parks full of easy, scenic walks. <span class="in">`emmeans`</span> fixes this by estimating each park&#39;s rating for the same average trail, holding length, climb, difficulty, route type, and landmarks constant.</span>
 <span id="cb17-369"><a href="#cb17-369" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-372"><a href="#cb17-372" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb17-373"><a href="#cb17-373" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: park-emmeans</span></span>
@@ -3955,7 +3955,7 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-481"><a href="#cb17-481" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Loops have a modest edge** over out-and-backs.</span>
 <span id="cb17-482"><a href="#cb17-482" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compare parks on equal footing,** and <span class="in">`r gold$park_name`</span> is the gold standard.</span>
 <span id="cb17-483"><a href="#cb17-483" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-484"><a href="#cb17-484" aria-hidden="true" tabindex="-1"></a>*All code is shown above; use the &quot;Code&quot; menu at the top to view or copy the full source.*</span>
+<span id="cb17-484"><a href="#cb17-484" aria-hidden="true" tabindex="-1"></a>All code is shown above; use the &quot;Code&quot; menu at the top to view or copy the full source.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
