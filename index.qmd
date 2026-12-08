@@ -6,9 +6,7 @@ date: today
 format:
   html:
     theme: [flatly, styles.scss]
-    toc: true
-    toc-location: left
-    toc-title: "On this trail"
+    toc: false
     code-fold: false
     code-tools: true
     code-copy: true
