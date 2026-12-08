@@ -2245,19 +2245,18 @@ vertical-align: -.125em;
 
 <section id="the-hook-every-trail-tells-a-story-and-leaves-a-review" class="level2">
 <h2 class="anchored" data-anchor-id="the-hook-every-trail-tells-a-story-and-leaves-a-review">The Hook: Every Trail Tells a Story (and Leaves a Review)</h2>
-<p>Somewhere right now, someone is standing at a trailhead, phone in hand, scrolling past a wall of star ratings and trying to decide which hike is worth their one day in the park. Multiply that by the 300+ million visits America’s National Parks see every year and you get a huge, crowd-sourced record of what people actually enjoy outdoors.</p>
-<p>I’m a data analyst who would rather be on a trail, so I wanted to answer the question every trip planner asks: what makes a hike great? Is it the big summit view? A waterfall? The chance of seeing a moose? Or is it something less obvious, like the <em>shape</em> of the route?</p>
-<p>I used 3,147 rated trails across 44 National Parks and a multiple regression model (ANCOVA) to separate each feature’s effect from the others. Here’s what came out:</p>
+<p>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the <em>shape</em> of the route?</p>
+<p>I analyzed 3,147 rated trails across 44 National Parks with a multiple regression model (ANCOVA) to separate each feature’s effect. Here’s what I found:</p>
 <ul>
-<li><strong>Views matter, but it depends on the route.</strong> On an out-and-back trail, a view is worth about 0.16 stars. That makes sense: you walk out, and the view is the payoff before you turn around. On loops and point-to-point routes, views add no measurable boost. Those routes are already interesting the whole way. The model’s interaction test confirms the pattern is statistically significant (p = 0.020).</li>
-<li><strong>Loops beat out-and-backs.</strong> Holding everything else equal, loops average 0.10 stars higher (Tukey-adjusted p = 0.002). Hikers don’t love retracing their own steps.</li>
-<li><strong>Waterfalls are the best single landmark.</strong> A waterfall adds about 0.10 stars regardless of route type. Wildlife adds only a small, uncertain bump.</li>
-<li><strong>And the gold-standard park is…</strong> not the one that tops the raw ratings. The raw leaderboard is led by Haleakala National Park. Once I adjust for trail length, climb, difficulty, and features, the top spot goes to Canyonlands National Park. Keep reading to see why.</li>
+<li><strong>Views matter, but it depends on the route.</strong> On an out-and-back, a view is worth about 0.16 stars: it’s the payoff before you turn around. On loops and point-to-point routes, views add no measurable boost (interaction p = 0.020).</li>
+<li><strong>Loops beat out-and-backs.</strong> All else equal, loops average 0.10 stars higher (Tukey-adjusted p = 0.002).</li>
+<li><strong>Waterfalls are the best single landmark.</strong> A waterfall adds about 0.10 stars on any route. Wildlife adds only a small, uncertain bump.</li>
+<li><strong>And the gold-standard park is…</strong> not the raw leader, Haleakala National Park. After adjusting for trail features, the top spot goes to Canyonlands National Park.</li>
 </ul>
 </section>
 <section id="meet-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="meet-the-data">Meet the Data</h2>
-<p>The dataset (<code>all_trails.json</code>) has one row per trail. It includes trail length, elevation gain, a difficulty score, route type, three yes/no landmark flags (waterfall, wildlife, views), and the outcome we care about: average user rating on a 1–5 scale.</p>
+<p>The dataset (<code>all_trails.json</code>) has one row per trail: length, elevation gain, difficulty, route type, three landmark flags (waterfall, wildlife, views), and the outcome, average user rating (1–5).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">fromJSON</span>(<span class="st">&quot;all_trails.json&quot;</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2280,12 +2279,11 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 </div>
 <section id="cleaning-up-the-trail" class="level3">
 <h3 class="anchored" data-anchor-id="cleaning-up-the-trail">Cleaning up the trail</h3>
-<p>A few things need fixing before modeling:</p>
 <ol type="1">
-<li><strong>Zero-review trails.</strong> 116 trails have no reviews, and every one of them shows <code>average_rating = 0</code>. That isn’t a terrible trail. It’s a placeholder for “no data,” so these rows are dropped.</li>
-<li><strong>Zero-length trails.</strong> 2 trails list a length of 0 meters, which is a data entry error. Dropped.</li>
-<li><strong>Parks with very few trails.</strong> Some “parks” have only one to five rated trails. A few aren’t even National Parks (e.g., <em>Wolf Trap</em>, <em>Clayton Co International Park</em>). With so few trails, a park’s estimated average depends on luck, and a single great trail could put it at the top of the leaderboard. I keep only parks with at least 10 rated trails.</li>
-<li><strong>Units.</strong> My readers are mostly American, so meters become miles (length) and feet (elevation gain) using the <code>units</code> package.</li>
+<li><strong>Zero-review trails.</strong> 116 trails have no reviews and a placeholder rating of 0. Dropped.</li>
+<li><strong>Zero-length trails.</strong> 2 trails list a length of 0 meters, a data entry error. Dropped.</li>
+<li><strong>Parks with few trails.</strong> Some parks have only one to five rated trails (a few, like <em>Wolf Trap</em>, aren’t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</li>
+<li><strong>Units.</strong> Meters become miles (length) and feet (elevation gain) for a US audience, using the <code>units</code> package.</li>
 </ol>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>trails <span class="ot">&lt;-</span> raw <span class="sc">|&gt;</span></span>
@@ -2339,7 +2337,7 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 </table>
 </div>
 </div>
-<p>Trail length is very right-skewed. Most trails are under 15 miles, but a few backcountry routes go over 100. This matters for the model:</p>
+<p>Trail length and elevation gain are heavily right-skewed, which is why the model uses log scales:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>trails <span class="sc">|&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(length_mi, elev_gain_ft),</span>
@@ -2380,7 +2378,6 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 <h2 class="anchored" data-anchor-id="building-the-model">Building the Model</h2>
 <section id="what-goes-in-and-why" class="level3">
 <h3 class="anchored" data-anchor-id="what-goes-in-and-why">What goes in, and why</h3>
-<p>The response is <code>average_rating</code>. Here is each predictor and why it’s in the model:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -2395,35 +2392,35 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 <tbody>
 <tr class="odd">
 <td><code>park_name</code></td>
-<td>The core of the ANCOVA. Every park has its own baseline (scenery, crowds, weather). Including it lets us compare parks fairly <em>and</em> keeps park reputation from leaking into the feature effects.</td>
+<td>Each park’s baseline. Allows fair park comparisons and keeps park reputation out of the feature effects.</td>
 </tr>
 <tr class="even">
 <td><code>log(length_mi)</code></td>
-<td>Trail scale. A 2-mile and a 20-mile hike are very different experiences. I use the log because going from 1 to 5 miles is a much bigger change than going from 50 to 54, and the log also limits the pull of extreme 100+ mile routes.</td>
+<td>Trail scale. Logged because 1→5 miles matters more than 50→54, and it limits extreme 100+ mile routes.</td>
 </tr>
 <tr class="odd">
 <td><code>log1p(elev_gain_ft)</code></td>
-<td>How much you climb. Climbing usually means a better view, so leaving it out would give views credit for elevation’s work. <code>log1p</code> handles the flat trails with 0 ft of gain.</td>
+<td>Climbing often brings views, so omitting it would credit views for elevation’s work. <code>log1p</code> handles 0 ft.</td>
 </tr>
 <tr class="even">
 <td><code>difficulty</code></td>
-<td>The dataset’s difficulty score (1, 3, 5, 7). It’s treated as categorical because the gaps between levels don’t have to be equal. It captures route challenges beyond length and climb, like scrambles or rough footing.</td>
+<td>Scores 1/3/5/7, treated as categorical. Captures challenge beyond length and climb.</td>
 </tr>
 <tr class="odd">
 <td><code>has_waterfall</code>, <code>has_wildlife</code></td>
-<td>Needed to measure the value of each landmark.</td>
+<td>Needed to measure each landmark’s value.</td>
 </tr>
 <tr class="even">
 <td><code>route_type * has_views</code></td>
-<td>The main hypothesis. A repetitive out-and-back might only be worth it if the view at the end is good, while a loop is interesting the whole way. The interaction allows the views effect to differ by route type.</td>
+<td>Lets the value of a view differ by route type: a view may matter more on a repetitive out-and-back.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Left out on purpose:</strong></p>
 <ul>
-<li><code>number_of_reviews</code> measures popularity, and popularity is largely a <em>result</em> of high ratings. Using it as a predictor would mean using the outcome to explain itself.</li>
-<li><code>city_name</code> is almost entirely determined by park, so it would be redundant with <code>park_name</code>.</li>
-<li><code>trail_name</code> is just an identifier.</li>
+<li><code>number_of_reviews</code>: popularity is largely a <em>result</em> of high ratings.</li>
+<li><code>city_name</code>: redundant with park.</li>
+<li><code>trail_name</code>: just an identifier.</li>
 </ul>
 </section>
 <section id="the-model" class="level3">
@@ -2435,14 +2432,14 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> trails</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The model explains about 18% of the variation in ratings (R² = 0.176). That’s modest, and that’s expected. A trail rating also depends on the weather that day, the trail conditions, and whether the reviewer’s kids enjoyed it. The model is useful for estimating <em>how each feature shifts</em> ratings, not for predicting any one trail’s score.</p>
+<p>The model explains about 18% of the variation in ratings (R² = 0.176). That’s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features <em>shift</em> ratings, not predicting individual trails.</p>
 </section>
 </section>
 <section id="decoding-the-model" class="level2">
 <h2 class="anchored" data-anchor-id="decoding-the-model">Decoding the Model</h2>
 <section id="is-the-interaction-real-type-ii-anova" class="level3">
 <h3 class="anchored" data-anchor-id="is-the-interaction-real-type-ii-anova">Is the interaction real? (Type II ANOVA)</h3>
-<p>Before interpreting the interaction, we need to test whether it belongs in the model. I use Type II sums of squares with α = 0.05. Type II tests each term after accounting for all the other terms at its level or lower, which is the right test for an interaction when the groups are unbalanced. They are here: there are far more out-and-back trails than point-to-point trails.</p>
+<p>I test whether the interaction belongs in the model using Type II sums of squares at α = 0.05, which suits unbalanced groups like these (out-and-backs far outnumber point-to-points).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>aov2 <span class="ot">&lt;-</span> <span class="fu">Anova</span>(fit, <span class="at">type =</span> <span class="dv">2</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>aov2 <span class="sc">|&gt;</span></span>
@@ -2536,7 +2533,7 @@ $ has_views             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TR
 </table>
 </div>
 </div>
-<p>The <code>route_type:has_views</code> interaction is statistically significant (F = 3.92, p = 0.020 &lt; 0.05). We reject the null hypothesis that views help ratings by the same amount on every route type. The effect of a view depends on the shape of the trail, so the interaction stays in the model.</p>
+<p>The <code>route_type:has_views</code> interaction is significant (F = 3.92, p = 0.020 &lt; 0.05). We reject the null hypothesis that views affect every route type equally, so the interaction stays.</p>
 </section>
 <section id="the-interaction-visualized" class="level3">
 <h3 class="anchored" data-anchor-id="the-interaction-visualized">The interaction, visualized</h3>
@@ -2574,11 +2571,11 @@ Figure 1: Adjusted mean rating (95% CI) for each route type, with and without v
 </div>
 </div>
 </div>
-<p>The out-and-back line is steep and the others are close to flat. On an out-and-back, the view is the main reward for walking the same path twice. On a loop or point-to-point route, the hike is varied the whole way, so the view isn’t carrying the experience. (The point-to-point estimates have wide intervals because only 16 of those trails lack views.)</p>
+<p>The out-and-back line is steep; the others are nearly flat. When you walk the same path twice, the view carries the experience. (Point-to-point intervals are wide because only 16 of those trails lack views.)</p>
 </section>
 <section id="loop-vs.-out-and-back-is-there-a-structural-advantage" class="level3">
 <h3 class="anchored" data-anchor-id="loop-vs.-out-and-back-is-there-a-structural-advantage">Loop vs. out-and-back: is there a structural advantage?</h3>
-<p>Next, I use <code>emmeans()</code> to get each route type’s adjusted mean rating, with every other feature held constant. Then I compare them pairwise with a Tukey adjustment at α = 0.05. Tukey controls the family-wise error rate across all three route-type comparisons.</p>
+<p><code>emmeans()</code> gives each route type’s adjusted mean rating, holding other features constant. I compare them pairwise with a Tukey adjustment at α = 0.05.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>em_route <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>em_route <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2672,8 +2669,7 @@ Figure 1: Adjusted mean rating (95% CI) for each route type, with and without v
 </table>
 </div>
 </div>
-<p>Averaged over trails with and without views, loops score 0.102 stars higher than out-and-backs (Tukey-adjusted p = 0.002). That’s statistically significant at α = 0.05. Point-to-point routes have the highest adjusted mean of all, which makes sense: a one-way trip through new terrain is the least repetitive route there is.</p>
-<p>Because of the interaction, the loop advantage isn’t the same everywhere. Here’s the loop vs. out-and-back comparison split by views:</p>
+<p>Loops score 0.102 stars higher than out-and-backs (Tukey-adjusted p = 0.002), significant at α = 0.05. Point-to-point routes rank highest overall. Because of the interaction, here’s the comparison split by views:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type <span class="sc">|</span> has_views), <span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
@@ -2724,11 +2720,10 @@ Figure 1: Adjusted mean rating (95% CI) for each route type, with and without v
 </table>
 </div>
 </div>
-<p>Without views, loops win by 0.15 stars (p = 0.020). With views, the gap shrinks to 0.05 (p = 0.032). Bottom line: loops are the crowd favorite among the two common layouts. Their advantage is largest when there’s no view at the end, which is exactly when an out-and-back has the least to offer.</p>
+<p>Without views, loops win by 0.15 stars (p = 0.020); with views, by just 0.05 (p = 0.032). Loops are the crowd favorite, especially when there’s no view to reward an out-and-back.</p>
 </section>
 <section id="what-is-a-landmark-worth" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-a-landmark-worth">What is a landmark worth?</h3>
-<p>Now we measure the value of each landmark, with all other features held constant.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">feature =</span> <span class="st">&quot;Waterfall (any route)&quot;</span>,</span>
@@ -2791,9 +2786,9 @@ Figure 1: Adjusted mean rating (95% CI) for each route type, with and without v
 </div>
 </div>
 <ol type="1">
-<li><strong>Waterfalls:</strong> A waterfall raises a trail’s expected rating by 0.099 stars (95% CI 0.052 to 0.146, p &lt; 0.001), with everything else held constant.</li>
-<li><strong>Wildlife:</strong> Wildlife adds 0.034 stars (95% CI -0.004 to 0.072, p = 0.084). That’s a small effect, and the interval is wide enough that it could be zero.</li>
-<li><strong>Views:</strong> The answer depends on route type, because of the interaction. On an out-and-back, a view is worth 0.164 stars. On a loop it’s worth 0.064, and on a point-to-point route -0.162. Neither of those last two is clearly different from zero.</li>
+<li><strong>Waterfalls:</strong> +0.099 stars (95% CI 0.052 to 0.146, p &lt; 0.001), all else equal.</li>
+<li><strong>Wildlife:</strong> +0.034 stars (95% CI -0.004 to 0.072, p = 0.084). Small, and possibly zero.</li>
+<li><strong>Views:</strong> Depends on route type: 0.164 stars on out-and-backs, 0.064 on loops, and -0.162 on point-to-points (the last two not significant).</li>
 </ol>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="sc">|&gt;</span></span>
@@ -2824,12 +2819,12 @@ Figure 2: Estimated change in rating from each landmark (95% CI). The views eff
 </div>
 </div>
 </div>
-<p><strong>The verdict:</strong> The single biggest reward is a view at the end of an out-and-back, at about 0.16 stars. But that only applies to one route type. For a reliable boost on <em>any</em> trail, the waterfall is the best landmark at about 0.10 stars. Wildlife comes in last.</p>
+<p><strong>The verdict:</strong> A view on an out-and-back earns the most (0.16 stars), but only on that route type. For a boost on <em>any</em> trail, waterfalls win (0.10 stars). Wildlife comes last.</p>
 </section>
 </section>
 <section id="leveling-the-playing-field-adjusted-park-leaderboards" class="level2">
 <h2 class="anchored" data-anchor-id="leveling-the-playing-field-adjusted-park-leaderboards">Leveling the Playing Field: Adjusted Park Leaderboards</h2>
-<p>Ranking parks by raw average rating is misleading. A park full of short, flat, scenic walks can look better than a rugged backcountry park only because of the kinds of trails it has, not the experience it offers. The <code>emmeans</code> package solves this. It estimates each park’s mean rating for the same average trail, with length, elevation gain, difficulty, route type, and landmarks all held constant. It’s a fair, side-by-side comparison of the parks themselves.</p>
+<p>Raw averages favor parks full of easy, scenic walks. <code>emmeans</code> fixes this by estimating each park’s rating for the <em>same</em> average trail, holding length, climb, difficulty, route type, and landmarks constant.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>park_em <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> park_name) <span class="sc">|&gt;</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
@@ -2874,7 +2869,7 @@ Figure 3: Adjusted mean rating for each park (95% CI), with trail length, climb
 </div>
 </div>
 </div>
-<p>How much does adjusting change the rankings? Here’s the top 10 after adjustment, next to each park’s raw rank:</p>
+<p>The adjusted top 10, next to each park’s raw rank:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>leader <span class="sc">|&gt;</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
@@ -2990,12 +2985,11 @@ Figure 3: Adjusted mean rating for each park (95% CI), with trail length, climb
 </table>
 </div>
 </div>
-<p><strong>Canyonlands National Park is the gold standard.</strong> For the same average trail, it has the highest expected rating of any park: 4.69 stars (95% CI 4.56–4.81). By raw averages it ranks only #6. Canyonlands’ trails run longer than average (median 9.3 miles vs. 6.5 miles overall), and longer trails tend to get slightly lower ratings. Once the model adjusts for trail length, the park itself stands out. The raw leader, Haleakala National Park, still does well at #3 after adjustment.</p>
-<p>One caution: the top parks’ confidence intervals overlap a lot. The data clearly separate the top group from the bottom group, but the exact order within the top five is less certain than a ranked list suggests.</p>
+<p><strong>Canyonlands National Park is the gold standard.</strong> Its adjusted rating is 4.69 stars (95% CI 4.56–4.81), yet it ranks only #6 raw. Its trails run long (median 9.3 vs. 6.5 miles overall), and longer trails rate slightly lower. The raw leader, Haleakala National Park, lands #3. The top parks’ intervals overlap, so the exact order at the top is uncertain.</p>
 </section>
 <section id="auditing-the-machinery-assumption-checks" class="level2">
 <h2 class="anchored" data-anchor-id="auditing-the-machinery-assumption-checks">Auditing the Machinery: Assumption Checks</h2>
-<p>Regression results are only trustworthy if the model’s assumptions hold. Here are the standard diagnostic plots:</p>
+<p>Regression results are only as trustworthy as the model’s assumptions:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">fitted =</span> <span class="fu">fitted</span>(fit),</span>
@@ -3035,25 +3029,24 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 </div>
 </div>
 </div>
-<p>Here’s an honest assessment of each assumption:</p>
 <ul>
-<li><strong>Linearity: mostly satisfied.</strong> The smoothed lines in both residual plots stay flat at zero, so there’s no leftover curve for the model to miss.</li>
-<li><strong>Equal variance: violated.</strong> Ratings can’t go above 5 stars, so the residuals for top-rated trails are squeezed from above, and the spread narrows as fitted ratings rise. The diagonal stripes in the plot come from ratings being recorded in half-star steps. Review counts add more uneven noise: a 3-star average from 2 reviewers is mostly chance, while a 4.5 from 2,000 reviewers is a stable estimate.</li>
-<li><strong>Normality: violated, but tolerable.</strong> The Q-Q plot shows a heavy left tail. A few trails are rated far lower than the model expects, almost all of them with very few reviews. With over 3,000 trails, the Central Limit Theorem means coefficient estimates and confidence intervals hold up well against non-normal errors. Prediction intervals for individual trails would not.</li>
-<li><strong>Independence: questionable.</strong> Trails in the same park share weather, crowds, and management, but <code>park_name</code> in the model absorbs much of that shared baseline. Remaining concerns: the same people often review several trails in one trip, and neighboring trails can overlap (one trail’s “loop” is another’s “out-and-back” along the same path). These effects don’t show up in diagnostic plots but probably make the p-values somewhat too small.</li>
+<li><strong>Linearity: satisfied.</strong> The smoothed lines in both residual plots stay flat at zero.</li>
+<li><strong>Equal variance: violated.</strong> Ratings cap at 5, so residuals narrow as fitted ratings rise (the stripes come from half-star ratings). Trails with few reviews are also noisier than those with hundreds.</li>
+<li><strong>Normality: violated, but tolerable.</strong> The Q-Q plot shows a heavy left tail, mostly low-review trails. With 3,000+ trails, the Central Limit Theorem keeps coefficient estimates and confidence intervals reliable.</li>
+<li><strong>Independence: questionable.</strong> <code>park_name</code> absorbs shared park conditions, but the same people often review several trails, and neighboring trails can overlap.</li>
 </ul>
-<p><strong>What this means for the conclusions.</strong> The coefficient estimates themselves are still reasonable, but the <em>p-values</em> deserve some skepticism. Unequal variance and correlated reviews both tend to make p-values too small, and the borderline results, like the interaction (p = 0.020), are the most likely to be affected. The strongest findings (waterfalls, views, and the park differences) are clear enough that these issues are unlikely to overturn them. A natural next step would be weighted least squares, giving trails with more reviews more weight, or a mixed model with a random effect for park.</p>
+<p><strong>What this means.</strong> The estimates are reasonable, but these issues likely make p-values somewhat too small, so borderline results like the interaction (p = 0.020) deserve caution. The strongest findings (waterfalls, views, park differences) are unlikely to change. Weighted least squares or a mixed model would be natural next steps.</p>
 </section>
 <section id="the-trail-ahead" class="level2">
 <h2 class="anchored" data-anchor-id="the-trail-ahead">The Trail Ahead</h2>
-<p>So what makes a National Park trail elite? Based on more than three thousand trails:</p>
+<p>So what makes a National Park trail elite?</p>
 <ul>
 <li><strong>A waterfall is the most reliable bonus</strong> on any trail.</li>
-<li><strong>Views pay off, especially on out-and-backs,</strong> where the view is the reward that makes the walk back feel worth it.</li>
-<li><strong>Loops have a modest edge over out-and-backs.</strong> Hikers prefer not to retrace their steps, especially when there’s no view waiting at the end.</li>
-<li><strong>To judge a park fairly, compare the same kind of trail across parks.</strong> On that measure, Canyonlands National Park is the gold standard. It’s worth a visit even if its raw ratings don’t show it.</li>
+<li><strong>Views pay off, especially on out-and-backs,</strong> where they make the walk back worth it.</li>
+<li><strong>Loops have a modest edge</strong> over out-and-backs.</li>
+<li><strong>Compare parks on equal footing,</strong> and Canyonlands National Park is the gold standard.</li>
 </ul>
-<p><em>All code for this analysis is shown above. Use the “Code” menu at the top of the page to view or copy the full source.</em></p>
+<p><em>All code is shown above; use the “Code” menu at the top to view or copy the full source.</em></p>
 <!-- -->
 
 </section>
@@ -3632,351 +3625,337 @@ Figure 4: Regression diagnostics for the ANCOVA model.
 <span id="cb17-123"><a href="#cb17-123" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-124"><a href="#cb17-124" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Hook: Every Trail Tells a Story (and Leaves a Review)</span></span>
 <span id="cb17-125"><a href="#cb17-125" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-126"><a href="#cb17-126" aria-hidden="true" tabindex="-1"></a>Somewhere right now, someone is standing at a trailhead, phone in hand, scrolling past a wall of star ratings and trying to decide which hike is worth their one day in the park. Multiply that by the 300+ million visits America&#39;s National Parks see every year and you get a huge, crowd-sourced record of what people actually enjoy outdoors.</span>
+<span id="cb17-126"><a href="#cb17-126" aria-hidden="true" tabindex="-1"></a>Every year, millions of hikers rate National Park trails online, leaving behind a crowd-sourced record of what people enjoy outdoors. So what makes a hike great? The summit view? A waterfall? A moose sighting? Or something less obvious, like the *shape* of the route?</span>
 <span id="cb17-127"><a href="#cb17-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-128"><a href="#cb17-128" aria-hidden="true" tabindex="-1"></a>I&#39;m a data analyst who would rather be on a trail, so I wanted to answer the question every trip planner asks: what makes a hike great? Is it the big summit view? A waterfall? The chance of seeing a moose? Or is it something less obvious, like the *shape* of the route?</span>
+<span id="cb17-128"><a href="#cb17-128" aria-hidden="true" tabindex="-1"></a>I analyzed <span class="in">`r format(nrow(trails), big.mark = &quot;,&quot;)`</span> rated trails across <span class="in">`r nlevels(trails$park_name)`</span> National Parks with a multiple regression model (ANCOVA) to separate each feature&#39;s effect. Here&#39;s what I found:</span>
 <span id="cb17-129"><a href="#cb17-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-130"><a href="#cb17-130" aria-hidden="true" tabindex="-1"></a>I used <span class="in">`r format(nrow(trails), big.mark = &quot;,&quot;)`</span> rated trails across <span class="in">`r nlevels(trails$park_name)`</span> National Parks and a multiple regression model (ANCOVA) to separate each feature&#39;s effect from the others. Here&#39;s what came out:</span>
-<span id="cb17-131"><a href="#cb17-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-132"><a href="#cb17-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Views matter, but it depends on the route.** On an out-and-back trail, a view is worth about <span class="in">`r r2(view_fx$estimate[1])`</span> stars. That makes sense: you walk out, and the view is the payoff before you turn around. On loops and point-to-point routes, views add no measurable boost. Those routes are already interesting the whole way. The model&#39;s interaction test confirms the pattern is statistically significant (p <span class="in">`r fmt_p(p_int)`</span>).</span>
-<span id="cb17-133"><a href="#cb17-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Loops beat out-and-backs.** Holding everything else equal, loops average <span class="in">`r r2(-lb$estimate)`</span> stars higher (Tukey-adjusted p <span class="in">`r fmt_p(lb$p.value)`</span>). Hikers don&#39;t love retracing their own steps.</span>
-<span id="cb17-134"><a href="#cb17-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Waterfalls are the best single landmark.** A waterfall adds about <span class="in">`r r2(wf[1])`</span> stars regardless of route type. Wildlife adds only a small, uncertain bump.</span>
-<span id="cb17-135"><a href="#cb17-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**And the gold-standard park is…** not the one that tops the raw ratings. The raw leaderboard is led by <span class="in">`r raw_gold$park_name`</span>. Once I adjust for trail length, climb, difficulty, and features, the top spot goes to <span class="in">`r gold$park_name`</span>. Keep reading to see why.</span>
+<span id="cb17-130"><a href="#cb17-130" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Views matter, but it depends on the route.** On an out-and-back, a view is worth about <span class="in">`r r2(view_fx$estimate[1])`</span> stars: it&#39;s the payoff before you turn around. On loops and point-to-point routes, views add no measurable boost (interaction p <span class="in">`r fmt_p(p_int)`</span>).</span>
+<span id="cb17-131"><a href="#cb17-131" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Loops beat out-and-backs.** All else equal, loops average <span class="in">`r r2(-lb$estimate)`</span> stars higher (Tukey-adjusted p <span class="in">`r fmt_p(lb$p.value)`</span>).</span>
+<span id="cb17-132"><a href="#cb17-132" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Waterfalls are the best single landmark.** A waterfall adds about <span class="in">`r r2(wf[1])`</span> stars on any route. Wildlife adds only a small, uncertain bump.</span>
+<span id="cb17-133"><a href="#cb17-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**And the gold-standard park is…** not the raw leader, <span class="in">`r raw_gold$park_name`</span>. After adjusting for trail features, the top spot goes to <span class="in">`r gold$park_name`</span>.</span>
+<span id="cb17-134"><a href="#cb17-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-135"><a href="#cb17-135" aria-hidden="true" tabindex="-1"></a><span class="fu">## Meet the Data</span></span>
 <span id="cb17-136"><a href="#cb17-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-137"><a href="#cb17-137" aria-hidden="true" tabindex="-1"></a><span class="fu">## Meet the Data</span></span>
+<span id="cb17-137"><a href="#cb17-137" aria-hidden="true" tabindex="-1"></a>The dataset (<span class="in">`all_trails.json`</span>) has one row per trail: length, elevation gain, difficulty, route type, three landmark flags (waterfall, wildlife, views), and the outcome, average user rating (1–5).</span>
 <span id="cb17-138"><a href="#cb17-138" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-139"><a href="#cb17-139" aria-hidden="true" tabindex="-1"></a>The dataset (<span class="in">`all_trails.json`</span>) has one row per trail. It includes trail length, elevation gain, a difficulty score, route type, three yes/no landmark flags (waterfall, wildlife, views), and the outcome we care about: average user rating on a 1–5 scale.</span>
-<span id="cb17-140"><a href="#cb17-140" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-143"><a href="#cb17-143" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-144"><a href="#cb17-144" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: load</span></span>
-<span id="cb17-145"><a href="#cb17-145" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">fromJSON</span>(<span class="st">&quot;all_trails.json&quot;</span>)</span>
-<span id="cb17-146"><a href="#cb17-146" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(raw)</span>
-<span id="cb17-147"><a href="#cb17-147" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-141"><a href="#cb17-141" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-142"><a href="#cb17-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: load</span></span>
+<span id="cb17-143"><a href="#cb17-143" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">fromJSON</span>(<span class="st">&quot;all_trails.json&quot;</span>)</span>
+<span id="cb17-144"><a href="#cb17-144" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(raw)</span>
+<span id="cb17-145"><a href="#cb17-145" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-146"><a href="#cb17-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-147"><a href="#cb17-147" aria-hidden="true" tabindex="-1"></a><span class="fu">### Cleaning up the trail</span></span>
 <span id="cb17-148"><a href="#cb17-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-149"><a href="#cb17-149" aria-hidden="true" tabindex="-1"></a><span class="fu">### Cleaning up the trail</span></span>
-<span id="cb17-150"><a href="#cb17-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-151"><a href="#cb17-151" aria-hidden="true" tabindex="-1"></a>A few things need fixing before modeling:</span>
-<span id="cb17-152"><a href="#cb17-152" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-153"><a href="#cb17-153" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Zero-review trails.** <span class="in">`r sum(raw$number_of_reviews == 0)`</span> trails have no reviews, and every one of them shows <span class="in">`average_rating = 0`</span>. That isn&#39;t a terrible trail. It&#39;s a placeholder for &quot;no data,&quot; so these rows are dropped.</span>
-<span id="cb17-154"><a href="#cb17-154" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Zero-length trails.** <span class="in">`r sum(raw$length_meters == 0)`</span> trails list a length of 0 meters, which is a data entry error. Dropped.</span>
-<span id="cb17-155"><a href="#cb17-155" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Parks with very few trails.** Some &quot;parks&quot; have only one to five rated trails. A few aren&#39;t even National Parks (e.g., *Wolf Trap*, *Clayton Co International Park*). With so few trails, a park&#39;s estimated average depends on luck, and a single great trail could put it at the top of the leaderboard. I keep only parks with at least 10 rated trails.</span>
-<span id="cb17-156"><a href="#cb17-156" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Units.** My readers are mostly American, so meters become miles (length) and feet (elevation gain) using the <span class="in">`units`</span> package.</span>
-<span id="cb17-157"><a href="#cb17-157" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-160"><a href="#cb17-160" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-161"><a href="#cb17-161" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: clean</span></span>
-<span id="cb17-162"><a href="#cb17-162" aria-hidden="true" tabindex="-1"></a>trails <span class="ot">&lt;-</span> raw <span class="sc">|&gt;</span></span>
-<span id="cb17-163"><a href="#cb17-163" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(number_of_reviews <span class="sc">&gt;</span> <span class="dv">0</span>, length_meters <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-164"><a href="#cb17-164" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb17-165"><a href="#cb17-165" aria-hidden="true" tabindex="-1"></a>    <span class="at">length_mi    =</span> <span class="fu">set_units</span>(length_meters, m) <span class="sc">|&gt;</span> <span class="fu">set_units</span>(mi) <span class="sc">|&gt;</span> <span class="fu">drop_units</span>(),</span>
-<span id="cb17-166"><a href="#cb17-166" aria-hidden="true" tabindex="-1"></a>    <span class="at">elev_gain_ft =</span> <span class="fu">set_units</span>(elevation_gain_meters, m) <span class="sc">|&gt;</span> <span class="fu">set_units</span>(ft) <span class="sc">|&gt;</span> <span class="fu">drop_units</span>()</span>
-<span id="cb17-167"><a href="#cb17-167" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb17-168"><a href="#cb17-168" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-169"><a href="#cb17-169" aria-hidden="true" tabindex="-1"></a>big_parks <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span> <span class="fu">count</span>(park_name) <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">10</span>)</span>
-<span id="cb17-170"><a href="#cb17-170" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-171"><a href="#cb17-171" aria-hidden="true" tabindex="-1"></a>trails <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span></span>
-<span id="cb17-172"><a href="#cb17-172" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(big_parks, <span class="at">by =</span> <span class="st">&quot;park_name&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-173"><a href="#cb17-173" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb17-174"><a href="#cb17-174" aria-hidden="true" tabindex="-1"></a>    <span class="at">park_name     =</span> <span class="fu">factor</span>(park_name),</span>
-<span id="cb17-175"><a href="#cb17-175" aria-hidden="true" tabindex="-1"></a>    <span class="at">route_type    =</span> <span class="fu">factor</span>(route_type, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;out and back&quot;</span>, <span class="st">&quot;loop&quot;</span>, <span class="st">&quot;point to point&quot;</span>)),</span>
-<span id="cb17-176"><a href="#cb17-176" aria-hidden="true" tabindex="-1"></a>    <span class="at">difficulty    =</span> <span class="fu">factor</span>(difficulty_rating),</span>
-<span id="cb17-177"><a href="#cb17-177" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_views     =</span> <span class="fu">factor</span>(has_views, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No views&quot;</span>, <span class="st">&quot;Views&quot;</span>)),</span>
-<span id="cb17-178"><a href="#cb17-178" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_waterfall =</span> <span class="fu">factor</span>(has_waterfall, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>)),</span>
-<span id="cb17-179"><a href="#cb17-179" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_wildlife  =</span> <span class="fu">factor</span>(has_wildlife, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>))</span>
-<span id="cb17-180"><a href="#cb17-180" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb17-181"><a href="#cb17-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-182"><a href="#cb17-182" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb17-183"><a href="#cb17-183" aria-hidden="true" tabindex="-1"></a>  <span class="at">step =</span> <span class="fu">c</span>(<span class="st">&quot;Raw trails&quot;</span>, <span class="st">&quot;After dropping 0-review / 0-length&quot;</span>, <span class="st">&quot;After keeping parks with 10+ trails&quot;</span>),</span>
-<span id="cb17-184"><a href="#cb17-184" aria-hidden="true" tabindex="-1"></a>  <span class="at">trails =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(raw),</span>
-<span id="cb17-185"><a href="#cb17-185" aria-hidden="true" tabindex="-1"></a>             <span class="fu">sum</span>(raw<span class="sc">$</span>number_of_reviews <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> raw<span class="sc">$</span>length_meters <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
-<span id="cb17-186"><a href="#cb17-186" aria-hidden="true" tabindex="-1"></a>             <span class="fu">nrow</span>(trails))</span>
-<span id="cb17-187"><a href="#cb17-187" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">kable</span>()</span>
-<span id="cb17-188"><a href="#cb17-188" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-189"><a href="#cb17-189" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-190"><a href="#cb17-190" aria-hidden="true" tabindex="-1"></a>Trail length is very right-skewed. Most trails are under 15 miles, but a few backcountry routes go over 100. This matters for the model:</span>
-<span id="cb17-191"><a href="#cb17-191" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-194"><a href="#cb17-194" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-195"><a href="#cb17-195" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: skew</span></span>
-<span id="cb17-196"><a href="#cb17-196" aria-hidden="true" tabindex="-1"></a>trails <span class="sc">|&gt;</span></span>
-<span id="cb17-197"><a href="#cb17-197" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(length_mi, elev_gain_ft),</span>
-<span id="cb17-198"><a href="#cb17-198" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">list</span>(<span class="at">median =</span> median, <span class="at">p90 =</span> <span class="sc">~</span><span class="fu">quantile</span>(.x, <span class="fl">0.9</span>), <span class="at">max =</span> max))) <span class="sc">|&gt;</span></span>
-<span id="cb17-199"><a href="#cb17-199" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="fu">c</span>(<span class="st">&quot;variable&quot;</span>, <span class="st">&quot;stat&quot;</span>), <span class="at">names_pattern =</span> <span class="st">&quot;(.*)_(median|p90|max)&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-200"><a href="#cb17-200" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> stat, <span class="at">values_from =</span> value) <span class="sc">|&gt;</span></span>
-<span id="cb17-201"><a href="#cb17-201" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>)</span>
-<span id="cb17-202"><a href="#cb17-202" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-149"><a href="#cb17-149" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Zero-review trails.** <span class="in">`r sum(raw$number_of_reviews == 0)`</span> trails have no reviews and a placeholder rating of 0. Dropped.</span>
+<span id="cb17-150"><a href="#cb17-150" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Zero-length trails.** <span class="in">`r sum(raw$length_meters == 0)`</span> trails list a length of 0 meters, a data entry error. Dropped.</span>
+<span id="cb17-151"><a href="#cb17-151" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Parks with few trails.** Some parks have only one to five rated trails (a few, like *Wolf Trap*, aren&#39;t National Parks at all). Their averages are mostly luck, so I keep only parks with 10+ rated trails.</span>
+<span id="cb17-152"><a href="#cb17-152" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Units.** Meters become miles (length) and feet (elevation gain) for a US audience, using the <span class="in">`units`</span> package.</span>
+<span id="cb17-153"><a href="#cb17-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-156"><a href="#cb17-156" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-157"><a href="#cb17-157" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: clean</span></span>
+<span id="cb17-158"><a href="#cb17-158" aria-hidden="true" tabindex="-1"></a>trails <span class="ot">&lt;-</span> raw <span class="sc">|&gt;</span></span>
+<span id="cb17-159"><a href="#cb17-159" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(number_of_reviews <span class="sc">&gt;</span> <span class="dv">0</span>, length_meters <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-160"><a href="#cb17-160" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-161"><a href="#cb17-161" aria-hidden="true" tabindex="-1"></a>    <span class="at">length_mi    =</span> <span class="fu">set_units</span>(length_meters, m) <span class="sc">|&gt;</span> <span class="fu">set_units</span>(mi) <span class="sc">|&gt;</span> <span class="fu">drop_units</span>(),</span>
+<span id="cb17-162"><a href="#cb17-162" aria-hidden="true" tabindex="-1"></a>    <span class="at">elev_gain_ft =</span> <span class="fu">set_units</span>(elevation_gain_meters, m) <span class="sc">|&gt;</span> <span class="fu">set_units</span>(ft) <span class="sc">|&gt;</span> <span class="fu">drop_units</span>()</span>
+<span id="cb17-163"><a href="#cb17-163" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-164"><a href="#cb17-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-165"><a href="#cb17-165" aria-hidden="true" tabindex="-1"></a>big_parks <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span> <span class="fu">count</span>(park_name) <span class="sc">|&gt;</span> <span class="fu">filter</span>(n <span class="sc">&gt;=</span> <span class="dv">10</span>)</span>
+<span id="cb17-166"><a href="#cb17-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-167"><a href="#cb17-167" aria-hidden="true" tabindex="-1"></a>trails <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span></span>
+<span id="cb17-168"><a href="#cb17-168" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(big_parks, <span class="at">by =</span> <span class="st">&quot;park_name&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-169"><a href="#cb17-169" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-170"><a href="#cb17-170" aria-hidden="true" tabindex="-1"></a>    <span class="at">park_name     =</span> <span class="fu">factor</span>(park_name),</span>
+<span id="cb17-171"><a href="#cb17-171" aria-hidden="true" tabindex="-1"></a>    <span class="at">route_type    =</span> <span class="fu">factor</span>(route_type, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;out and back&quot;</span>, <span class="st">&quot;loop&quot;</span>, <span class="st">&quot;point to point&quot;</span>)),</span>
+<span id="cb17-172"><a href="#cb17-172" aria-hidden="true" tabindex="-1"></a>    <span class="at">difficulty    =</span> <span class="fu">factor</span>(difficulty_rating),</span>
+<span id="cb17-173"><a href="#cb17-173" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_views     =</span> <span class="fu">factor</span>(has_views, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No views&quot;</span>, <span class="st">&quot;Views&quot;</span>)),</span>
+<span id="cb17-174"><a href="#cb17-174" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_waterfall =</span> <span class="fu">factor</span>(has_waterfall, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>)),</span>
+<span id="cb17-175"><a href="#cb17-175" aria-hidden="true" tabindex="-1"></a>    <span class="at">has_wildlife  =</span> <span class="fu">factor</span>(has_wildlife, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;No&quot;</span>, <span class="st">&quot;Yes&quot;</span>))</span>
+<span id="cb17-176"><a href="#cb17-176" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-177"><a href="#cb17-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-178"><a href="#cb17-178" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb17-179"><a href="#cb17-179" aria-hidden="true" tabindex="-1"></a>  <span class="at">step =</span> <span class="fu">c</span>(<span class="st">&quot;Raw trails&quot;</span>, <span class="st">&quot;After dropping 0-review / 0-length&quot;</span>, <span class="st">&quot;After keeping parks with 10+ trails&quot;</span>),</span>
+<span id="cb17-180"><a href="#cb17-180" aria-hidden="true" tabindex="-1"></a>  <span class="at">trails =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(raw),</span>
+<span id="cb17-181"><a href="#cb17-181" aria-hidden="true" tabindex="-1"></a>             <span class="fu">sum</span>(raw<span class="sc">$</span>number_of_reviews <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> raw<span class="sc">$</span>length_meters <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb17-182"><a href="#cb17-182" aria-hidden="true" tabindex="-1"></a>             <span class="fu">nrow</span>(trails))</span>
+<span id="cb17-183"><a href="#cb17-183" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">kable</span>()</span>
+<span id="cb17-184"><a href="#cb17-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-185"><a href="#cb17-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-186"><a href="#cb17-186" aria-hidden="true" tabindex="-1"></a>Trail length and elevation gain are heavily right-skewed, which is why the model uses log scales:</span>
+<span id="cb17-187"><a href="#cb17-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-190"><a href="#cb17-190" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-191"><a href="#cb17-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: skew</span></span>
+<span id="cb17-192"><a href="#cb17-192" aria-hidden="true" tabindex="-1"></a>trails <span class="sc">|&gt;</span></span>
+<span id="cb17-193"><a href="#cb17-193" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(length_mi, elev_gain_ft),</span>
+<span id="cb17-194"><a href="#cb17-194" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">list</span>(<span class="at">median =</span> median, <span class="at">p90 =</span> <span class="sc">~</span><span class="fu">quantile</span>(.x, <span class="fl">0.9</span>), <span class="at">max =</span> max))) <span class="sc">|&gt;</span></span>
+<span id="cb17-195"><a href="#cb17-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="fu">c</span>(<span class="st">&quot;variable&quot;</span>, <span class="st">&quot;stat&quot;</span>), <span class="at">names_pattern =</span> <span class="st">&quot;(.*)_(median|p90|max)&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-196"><a href="#cb17-196" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> stat, <span class="at">values_from =</span> value) <span class="sc">|&gt;</span></span>
+<span id="cb17-197"><a href="#cb17-197" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>)</span>
+<span id="cb17-198"><a href="#cb17-198" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-199"><a href="#cb17-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-200"><a href="#cb17-200" aria-hidden="true" tabindex="-1"></a><span class="fu">## Building the Model</span></span>
+<span id="cb17-201"><a href="#cb17-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-202"><a href="#cb17-202" aria-hidden="true" tabindex="-1"></a><span class="fu">### What goes in, and why</span></span>
 <span id="cb17-203"><a href="#cb17-203" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-204"><a href="#cb17-204" aria-hidden="true" tabindex="-1"></a><span class="fu">## Building the Model</span></span>
-<span id="cb17-205"><a href="#cb17-205" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-206"><a href="#cb17-206" aria-hidden="true" tabindex="-1"></a><span class="fu">### What goes in, and why</span></span>
-<span id="cb17-207"><a href="#cb17-207" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-208"><a href="#cb17-208" aria-hidden="true" tabindex="-1"></a>The response is <span class="in">`average_rating`</span>. Here is each predictor and why it&#39;s in the model:</span>
-<span id="cb17-209"><a href="#cb17-209" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-210"><a href="#cb17-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predictor <span class="pp">|</span> Why it&#39;s in the model <span class="pp">|</span></span>
-<span id="cb17-211"><a href="#cb17-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb17-212"><a href="#cb17-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`park_name`</span> <span class="pp">|</span> The core of the ANCOVA. Every park has its own baseline (scenery, crowds, weather). Including it lets us compare parks fairly *and* keeps park reputation from leaking into the feature effects. <span class="pp">|</span></span>
-<span id="cb17-213"><a href="#cb17-213" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log(length_mi)`</span> <span class="pp">|</span> Trail scale. A 2-mile and a 20-mile hike are very different experiences. I use the log because going from 1 to 5 miles is a much bigger change than going from 50 to 54, and the log also limits the pull of extreme 100+ mile routes. <span class="pp">|</span></span>
-<span id="cb17-214"><a href="#cb17-214" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log1p(elev_gain_ft)`</span> <span class="pp">|</span> How much you climb. Climbing usually means a better view, so leaving it out would give views credit for elevation&#39;s work. <span class="in">`log1p`</span> handles the flat trails with 0 ft of gain. <span class="pp">|</span></span>
-<span id="cb17-215"><a href="#cb17-215" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`difficulty`</span> <span class="pp">|</span> The dataset&#39;s difficulty score (1, 3, 5, 7). It&#39;s treated as categorical because the gaps between levels don&#39;t have to be equal. It captures route challenges beyond length and climb, like scrambles or rough footing. <span class="pp">|</span></span>
-<span id="cb17-216"><a href="#cb17-216" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`has_waterfall`</span>, <span class="in">`has_wildlife`</span> <span class="pp">|</span> Needed to measure the value of each landmark. <span class="pp">|</span></span>
-<span id="cb17-217"><a href="#cb17-217" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`route_type * has_views`</span> <span class="pp">|</span> The main hypothesis. A repetitive out-and-back might only be worth it if the view at the end is good, while a loop is interesting the whole way. The interaction allows the views effect to differ by route type. <span class="pp">|</span></span>
+<span id="cb17-204"><a href="#cb17-204" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Predictor <span class="pp">|</span> Why it&#39;s in the model <span class="pp">|</span></span>
+<span id="cb17-205"><a href="#cb17-205" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb17-206"><a href="#cb17-206" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`park_name`</span> <span class="pp">|</span> Each park&#39;s baseline. Allows fair park comparisons and keeps park reputation out of the feature effects. <span class="pp">|</span></span>
+<span id="cb17-207"><a href="#cb17-207" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log(length_mi)`</span> <span class="pp">|</span> Trail scale. Logged because 1→5 miles matters more than 50→54, and it limits extreme 100+ mile routes. <span class="pp">|</span></span>
+<span id="cb17-208"><a href="#cb17-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`log1p(elev_gain_ft)`</span> <span class="pp">|</span> Climbing often brings views, so omitting it would credit views for elevation&#39;s work. <span class="in">`log1p`</span> handles 0 ft. <span class="pp">|</span></span>
+<span id="cb17-209"><a href="#cb17-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`difficulty`</span> <span class="pp">|</span> Scores 1/3/5/7, treated as categorical. Captures challenge beyond length and climb. <span class="pp">|</span></span>
+<span id="cb17-210"><a href="#cb17-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`has_waterfall`</span>, <span class="in">`has_wildlife`</span> <span class="pp">|</span> Needed to measure each landmark&#39;s value. <span class="pp">|</span></span>
+<span id="cb17-211"><a href="#cb17-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`route_type * has_views`</span> <span class="pp">|</span> Lets the value of a view differ by route type: a view may matter more on a repetitive out-and-back. <span class="pp">|</span></span>
+<span id="cb17-212"><a href="#cb17-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-213"><a href="#cb17-213" aria-hidden="true" tabindex="-1"></a>**Left out on purpose:**</span>
+<span id="cb17-214"><a href="#cb17-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-215"><a href="#cb17-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`number_of_reviews`</span>: popularity is largely a *result* of high ratings.</span>
+<span id="cb17-216"><a href="#cb17-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`city_name`</span>: redundant with park.</span>
+<span id="cb17-217"><a href="#cb17-217" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`trail_name`</span>: just an identifier.</span>
 <span id="cb17-218"><a href="#cb17-218" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-219"><a href="#cb17-219" aria-hidden="true" tabindex="-1"></a>**Left out on purpose:**</span>
+<span id="cb17-219"><a href="#cb17-219" aria-hidden="true" tabindex="-1"></a><span class="fu">### The model</span></span>
 <span id="cb17-220"><a href="#cb17-220" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-221"><a href="#cb17-221" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`number_of_reviews`</span> measures popularity, and popularity is largely a *result* of high ratings. Using it as a predictor would mean using the outcome to explain itself.</span>
-<span id="cb17-222"><a href="#cb17-222" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`city_name`</span> is almost entirely determined by park, so it would be redundant with <span class="in">`park_name`</span>.</span>
-<span id="cb17-223"><a href="#cb17-223" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`trail_name`</span> is just an identifier.</span>
-<span id="cb17-224"><a href="#cb17-224" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-225"><a href="#cb17-225" aria-hidden="true" tabindex="-1"></a><span class="fu">### The model</span></span>
-<span id="cb17-226"><a href="#cb17-226" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-229"><a href="#cb17-229" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-230"><a href="#cb17-230" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fit</span></span>
-<span id="cb17-231"><a href="#cb17-231" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
-<span id="cb17-232"><a href="#cb17-232" aria-hidden="true" tabindex="-1"></a>  average_rating <span class="sc">~</span> park_name <span class="sc">+</span> <span class="fu">log</span>(length_mi) <span class="sc">+</span> <span class="fu">log1p</span>(elev_gain_ft) <span class="sc">+</span> difficulty <span class="sc">+</span></span>
-<span id="cb17-233"><a href="#cb17-233" aria-hidden="true" tabindex="-1"></a>    has_waterfall <span class="sc">+</span> has_wildlife <span class="sc">+</span> route_type <span class="sc">*</span> has_views,</span>
-<span id="cb17-234"><a href="#cb17-234" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> trails</span>
-<span id="cb17-235"><a href="#cb17-235" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-236"><a href="#cb17-236" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-223"><a href="#cb17-223" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-224"><a href="#cb17-224" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fit</span></span>
+<span id="cb17-225"><a href="#cb17-225" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb17-226"><a href="#cb17-226" aria-hidden="true" tabindex="-1"></a>  average_rating <span class="sc">~</span> park_name <span class="sc">+</span> <span class="fu">log</span>(length_mi) <span class="sc">+</span> <span class="fu">log1p</span>(elev_gain_ft) <span class="sc">+</span> difficulty <span class="sc">+</span></span>
+<span id="cb17-227"><a href="#cb17-227" aria-hidden="true" tabindex="-1"></a>    has_waterfall <span class="sc">+</span> has_wildlife <span class="sc">+</span> route_type <span class="sc">*</span> has_views,</span>
+<span id="cb17-228"><a href="#cb17-228" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> trails</span>
+<span id="cb17-229"><a href="#cb17-229" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-230"><a href="#cb17-230" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-231"><a href="#cb17-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-232"><a href="#cb17-232" aria-hidden="true" tabindex="-1"></a>The model explains about <span class="in">`r round(100 * summary(fit)$r.squared)`</span>% of the variation in ratings (R² = <span class="in">`r r2(summary(fit)$r.squared, 3)`</span>). That&#39;s expected, since ratings also depend on weather, conditions, and mood. The model is for estimating how features *shift* ratings, not predicting individual trails.</span>
+<span id="cb17-233"><a href="#cb17-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-234"><a href="#cb17-234" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decoding the Model</span></span>
+<span id="cb17-235"><a href="#cb17-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-236"><a href="#cb17-236" aria-hidden="true" tabindex="-1"></a><span class="fu">### Is the interaction real? (Type II ANOVA)</span></span>
 <span id="cb17-237"><a href="#cb17-237" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-238"><a href="#cb17-238" aria-hidden="true" tabindex="-1"></a>The model explains about <span class="in">`r round(100 * summary(fit)$r.squared)`</span>% of the variation in ratings (R² = <span class="in">`r r2(summary(fit)$r.squared, 3)`</span>). That&#39;s modest, and that&#39;s expected. A trail rating also depends on the weather that day, the trail conditions, and whether the reviewer&#39;s kids enjoyed it. The model is useful for estimating *how each feature shifts* ratings, not for predicting any one trail&#39;s score.</span>
+<span id="cb17-238"><a href="#cb17-238" aria-hidden="true" tabindex="-1"></a>I test whether the interaction belongs in the model using Type II sums of squares at α = 0.05, which suits unbalanced groups like these (out-and-backs far outnumber point-to-points).</span>
 <span id="cb17-239"><a href="#cb17-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-240"><a href="#cb17-240" aria-hidden="true" tabindex="-1"></a><span class="fu">## Decoding the Model</span></span>
-<span id="cb17-241"><a href="#cb17-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-242"><a href="#cb17-242" aria-hidden="true" tabindex="-1"></a><span class="fu">### Is the interaction real? (Type II ANOVA)</span></span>
-<span id="cb17-243"><a href="#cb17-243" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-244"><a href="#cb17-244" aria-hidden="true" tabindex="-1"></a>Before interpreting the interaction, we need to test whether it belongs in the model. I use Type II sums of squares with α = 0.05. Type II tests each term after accounting for all the other terms at its level or lower, which is the right test for an interaction when the groups are unbalanced. They are here: there are far more out-and-back trails than point-to-point trails.</span>
-<span id="cb17-245"><a href="#cb17-245" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-248"><a href="#cb17-248" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-249"><a href="#cb17-249" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anova</span></span>
-<span id="cb17-250"><a href="#cb17-250" aria-hidden="true" tabindex="-1"></a>aov2 <span class="ot">&lt;-</span> <span class="fu">Anova</span>(fit, <span class="at">type =</span> <span class="dv">2</span>)</span>
-<span id="cb17-251"><a href="#cb17-251" aria-hidden="true" tabindex="-1"></a>aov2 <span class="sc">|&gt;</span></span>
-<span id="cb17-252"><a href="#cb17-252" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-253"><a href="#cb17-253" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">&quot;term&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-254"><a href="#cb17-254" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Pr(&gt;F)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format.pval</span>(<span class="st">`</span><span class="at">Pr(&gt;F)</span><span class="st">`</span>, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">eps =</span> <span class="fl">1e-4</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb17-255"><a href="#cb17-255" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
-<span id="cb17-256"><a href="#cb17-256" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-257"><a href="#cb17-257" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-258"><a href="#cb17-258" aria-hidden="true" tabindex="-1"></a>The <span class="in">`route_type:has_views`</span> interaction is statistically significant (F = <span class="in">`r r2(F_int)`</span>, p <span class="in">`r fmt_p(p_int)`</span> &lt; 0.05). We reject the null hypothesis that views help ratings by the same amount on every route type. The effect of a view depends on the shape of the trail, so the interaction stays in the model.</span>
-<span id="cb17-259"><a href="#cb17-259" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-260"><a href="#cb17-260" aria-hidden="true" tabindex="-1"></a><span class="fu">### The interaction, visualized</span></span>
-<span id="cb17-261"><a href="#cb17-261" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-264"><a href="#cb17-264" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-265"><a href="#cb17-265" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-interaction</span></span>
-<span id="cb17-266"><a href="#cb17-266" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Adjusted mean rating (95% CI) for each route type, with and without views. All other features are held constant at their averages.&quot;</span></span>
-<span id="cb17-267"><a href="#cb17-267" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5.2</span></span>
-<span id="cb17-268"><a href="#cb17-268" aria-hidden="true" tabindex="-1"></a>int_df <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type <span class="sc">*</span> has_views) <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>()</span>
-<span id="cb17-269"><a href="#cb17-269" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-270"><a href="#cb17-270" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(int_df, <span class="fu">aes</span>(<span class="at">x =</span> has_views, <span class="at">y =</span> emmean, <span class="at">color =</span> route_type, <span class="at">group =</span> route_type)) <span class="sc">+</span></span>
-<span id="cb17-271"><a href="#cb17-271" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>)) <span class="sc">+</span></span>
-<span id="cb17-272"><a href="#cb17-272" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL), <span class="at">width =</span> <span class="fl">0.06</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>,</span>
-<span id="cb17-273"><a href="#cb17-273" aria-hidden="true" tabindex="-1"></a>                <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>)) <span class="sc">+</span></span>
-<span id="cb17-274"><a href="#cb17-274" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>),</span>
-<span id="cb17-275"><a href="#cb17-275" aria-hidden="true" tabindex="-1"></a>             <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">fill =</span> <span class="st">&quot;white&quot;</span>, <span class="at">stroke =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
-<span id="cb17-276"><a href="#cb17-276" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">filter</span>(int_df, has_views <span class="sc">==</span> <span class="st">&quot;Views&quot;</span>),</span>
-<span id="cb17-277"><a href="#cb17-277" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">label =</span> route_type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">fontface =</span> <span class="st">&quot;bold&quot;</span>, <span class="at">size =</span> <span class="dv">4</span>,</span>
-<span id="cb17-278"><a href="#cb17-278" aria-hidden="true" tabindex="-1"></a>            <span class="at">position =</span> <span class="fu">position_nudge</span>(<span class="at">x =</span> <span class="fl">0.14</span>)) <span class="sc">+</span></span>
-<span id="cb17-279"><a href="#cb17-279" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> route_cols) <span class="sc">+</span></span>
-<span id="cb17-280"><a href="#cb17-280" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.9</span>))) <span class="sc">+</span></span>
-<span id="cb17-281"><a href="#cb17-281" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb17-282"><a href="#cb17-282" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;A view rescues the out-and-back&quot;</span>,</span>
-<span id="cb17-283"><a href="#cb17-283" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Without views, out-and-backs are the lowest-rated route type. With views, the gap mostly closes.&quot;</span>,</span>
-<span id="cb17-284"><a href="#cb17-284" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Adjusted average rating (stars)&quot;</span>,</span>
-<span id="cb17-285"><a href="#cb17-285" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Adjusted means from the ANCOVA model (emmeans), averaged over park, difficulty, waterfall, and wildlife.&quot;</span></span>
-<span id="cb17-286"><a href="#cb17-286" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb17-287"><a href="#cb17-287" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>()</span>
-<span id="cb17-288"><a href="#cb17-288" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-242"><a href="#cb17-242" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-243"><a href="#cb17-243" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anova</span></span>
+<span id="cb17-244"><a href="#cb17-244" aria-hidden="true" tabindex="-1"></a>aov2 <span class="ot">&lt;-</span> <span class="fu">Anova</span>(fit, <span class="at">type =</span> <span class="dv">2</span>)</span>
+<span id="cb17-245"><a href="#cb17-245" aria-hidden="true" tabindex="-1"></a>aov2 <span class="sc">|&gt;</span></span>
+<span id="cb17-246"><a href="#cb17-246" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-247"><a href="#cb17-247" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">&quot;term&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-248"><a href="#cb17-248" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Pr(&gt;F)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format.pval</span>(<span class="st">`</span><span class="at">Pr(&gt;F)</span><span class="st">`</span>, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">eps =</span> <span class="fl">1e-4</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-249"><a href="#cb17-249" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb17-250"><a href="#cb17-250" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-251"><a href="#cb17-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-252"><a href="#cb17-252" aria-hidden="true" tabindex="-1"></a>The <span class="in">`route_type:has_views`</span> interaction is significant (F = <span class="in">`r r2(F_int)`</span>, p <span class="in">`r fmt_p(p_int)`</span> &lt; 0.05). We reject the null hypothesis that views affect every route type equally, so the interaction stays.</span>
+<span id="cb17-253"><a href="#cb17-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-254"><a href="#cb17-254" aria-hidden="true" tabindex="-1"></a><span class="fu">### The interaction, visualized</span></span>
+<span id="cb17-255"><a href="#cb17-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-258"><a href="#cb17-258" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-259"><a href="#cb17-259" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-interaction</span></span>
+<span id="cb17-260"><a href="#cb17-260" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Adjusted mean rating (95% CI) for each route type, with and without views. All other features are held constant at their averages.&quot;</span></span>
+<span id="cb17-261"><a href="#cb17-261" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 5.2</span></span>
+<span id="cb17-262"><a href="#cb17-262" aria-hidden="true" tabindex="-1"></a>int_df <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type <span class="sc">*</span> has_views) <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>()</span>
+<span id="cb17-263"><a href="#cb17-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-264"><a href="#cb17-264" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(int_df, <span class="fu">aes</span>(<span class="at">x =</span> has_views, <span class="at">y =</span> emmean, <span class="at">color =</span> route_type, <span class="at">group =</span> route_type)) <span class="sc">+</span></span>
+<span id="cb17-265"><a href="#cb17-265" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>)) <span class="sc">+</span></span>
+<span id="cb17-266"><a href="#cb17-266" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL), <span class="at">width =</span> <span class="fl">0.06</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>,</span>
+<span id="cb17-267"><a href="#cb17-267" aria-hidden="true" tabindex="-1"></a>                <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>)) <span class="sc">+</span></span>
+<span id="cb17-268"><a href="#cb17-268" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.15</span>),</span>
+<span id="cb17-269"><a href="#cb17-269" aria-hidden="true" tabindex="-1"></a>             <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">fill =</span> <span class="st">&quot;white&quot;</span>, <span class="at">stroke =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb17-270"><a href="#cb17-270" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> <span class="fu">filter</span>(int_df, has_views <span class="sc">==</span> <span class="st">&quot;Views&quot;</span>),</span>
+<span id="cb17-271"><a href="#cb17-271" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">label =</span> route_type), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">fontface =</span> <span class="st">&quot;bold&quot;</span>, <span class="at">size =</span> <span class="dv">4</span>,</span>
+<span id="cb17-272"><a href="#cb17-272" aria-hidden="true" tabindex="-1"></a>            <span class="at">position =</span> <span class="fu">position_nudge</span>(<span class="at">x =</span> <span class="fl">0.14</span>)) <span class="sc">+</span></span>
+<span id="cb17-273"><a href="#cb17-273" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> route_cols) <span class="sc">+</span></span>
+<span id="cb17-274"><a href="#cb17-274" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.9</span>))) <span class="sc">+</span></span>
+<span id="cb17-275"><a href="#cb17-275" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-276"><a href="#cb17-276" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;A view rescues the out-and-back&quot;</span>,</span>
+<span id="cb17-277"><a href="#cb17-277" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Without views, out-and-backs are the lowest-rated route type. With views, the gap mostly closes.&quot;</span>,</span>
+<span id="cb17-278"><a href="#cb17-278" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Adjusted average rating (stars)&quot;</span>,</span>
+<span id="cb17-279"><a href="#cb17-279" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Adjusted means from the ANCOVA model (emmeans), averaged over park, difficulty, waterfall, and wildlife.&quot;</span></span>
+<span id="cb17-280"><a href="#cb17-280" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-281"><a href="#cb17-281" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>()</span>
+<span id="cb17-282"><a href="#cb17-282" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-283"><a href="#cb17-283" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-284"><a href="#cb17-284" aria-hidden="true" tabindex="-1"></a>The out-and-back line is steep; the others are nearly flat. When you walk the same path twice, the view carries the experience. (Point-to-point intervals are wide because only <span class="in">`r sum(trails$route_type == &quot;point to point&quot; &amp; trails$has_views == &quot;No views&quot;)`</span> of those trails lack views.)</span>
+<span id="cb17-285"><a href="#cb17-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-286"><a href="#cb17-286" aria-hidden="true" tabindex="-1"></a><span class="fu">### Loop vs. out-and-back: is there a structural advantage?</span></span>
+<span id="cb17-287"><a href="#cb17-287" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-288"><a href="#cb17-288" aria-hidden="true" tabindex="-1"></a><span class="in">`emmeans()`</span> gives each route type&#39;s adjusted mean rating, holding other features constant. I compare them pairwise with a Tukey adjustment at α = 0.05.</span>
 <span id="cb17-289"><a href="#cb17-289" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-290"><a href="#cb17-290" aria-hidden="true" tabindex="-1"></a>The out-and-back line is steep and the others are close to flat. On an out-and-back, the view is the main reward for walking the same path twice. On a loop or point-to-point route, the hike is varied the whole way, so the view isn&#39;t carrying the experience. (The point-to-point estimates have wide intervals because only <span class="in">`r sum(trails$route_type == &quot;point to point&quot; &amp; trails$has_views == &quot;No views&quot;)`</span> of those trails lack views.)</span>
-<span id="cb17-291"><a href="#cb17-291" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-292"><a href="#cb17-292" aria-hidden="true" tabindex="-1"></a><span class="fu">### Loop vs. out-and-back: is there a structural advantage?</span></span>
-<span id="cb17-293"><a href="#cb17-293" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-294"><a href="#cb17-294" aria-hidden="true" tabindex="-1"></a>Next, I use <span class="in">`emmeans()`</span> to get each route type&#39;s adjusted mean rating, with every other feature held constant. Then I compare them pairwise with a Tukey adjustment at α = 0.05. Tukey controls the family-wise error rate across all three route-type comparisons.</span>
-<span id="cb17-295"><a href="#cb17-295" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-298"><a href="#cb17-298" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-299"><a href="#cb17-299" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: route-emmeans</span></span>
-<span id="cb17-300"><a href="#cb17-300" aria-hidden="true" tabindex="-1"></a>em_route <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type)</span>
-<span id="cb17-301"><a href="#cb17-301" aria-hidden="true" tabindex="-1"></a>em_route <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span>
-<span id="cb17-302"><a href="#cb17-302" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-303"><a href="#cb17-303" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(em_route, <span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span>
-<span id="cb17-304"><a href="#cb17-304" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-305"><a href="#cb17-305" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-306"><a href="#cb17-306" aria-hidden="true" tabindex="-1"></a>Averaged over trails with and without views, loops score <span class="in">`r r2(-lb$estimate, 3)`</span> stars higher than out-and-backs (Tukey-adjusted p <span class="in">`r fmt_p(lb$p.value)`</span>). That&#39;s statistically significant at α = 0.05. Point-to-point routes have the highest adjusted mean of all, which makes sense: a one-way trip through new terrain is the least repetitive route there is.</span>
-<span id="cb17-307"><a href="#cb17-307" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-308"><a href="#cb17-308" aria-hidden="true" tabindex="-1"></a>Because of the interaction, the loop advantage isn&#39;t the same everywhere. Here&#39;s the loop vs. out-and-back comparison split by views:</span>
-<span id="cb17-309"><a href="#cb17-309" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-312"><a href="#cb17-312" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-313"><a href="#cb17-313" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: route-by-views</span></span>
-<span id="cb17-314"><a href="#cb17-314" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type <span class="sc">|</span> has_views), <span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-315"><a href="#cb17-315" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-316"><a href="#cb17-316" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(contrast <span class="sc">==</span> <span class="st">&quot;out and back - loop&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-317"><a href="#cb17-317" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span>
-<span id="cb17-318"><a href="#cb17-318" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-319"><a href="#cb17-319" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-320"><a href="#cb17-320" aria-hidden="true" tabindex="-1"></a>Without views, loops win by <span class="in">`r r2(-lb_by_view$estimate[1])`</span> stars (p <span class="in">`r fmt_p(lb_by_view$p.value[1])`</span>). With views, the gap shrinks to <span class="in">`r r2(-lb_by_view$estimate[2])`</span> (p <span class="in">`r fmt_p(lb_by_view$p.value[2])`</span>). Bottom line: loops are the crowd favorite among the two common layouts. Their advantage is largest when there&#39;s no view at the end, which is exactly when an out-and-back has the least to offer.</span>
-<span id="cb17-321"><a href="#cb17-321" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-322"><a href="#cb17-322" aria-hidden="true" tabindex="-1"></a><span class="fu">### What is a landmark worth?</span></span>
-<span id="cb17-323"><a href="#cb17-323" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-324"><a href="#cb17-324" aria-hidden="true" tabindex="-1"></a>Now we measure the value of each landmark, with all other features held constant.</span>
-<span id="cb17-325"><a href="#cb17-325" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-328"><a href="#cb17-328" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-329"><a href="#cb17-329" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: landmarks</span></span>
-<span id="cb17-330"><a href="#cb17-330" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb17-331"><a href="#cb17-331" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">feature =</span> <span class="st">&quot;Waterfall (any route)&quot;</span>,</span>
-<span id="cb17-332"><a href="#cb17-332" aria-hidden="true" tabindex="-1"></a>         <span class="at">estimate =</span> <span class="fu">coef</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>],</span>
-<span id="cb17-333"><a href="#cb17-333" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>, <span class="dv">1</span>], <span class="at">upper =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>, <span class="dv">2</span>]),</span>
-<span id="cb17-334"><a href="#cb17-334" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">feature =</span> <span class="st">&quot;Wildlife (any route)&quot;</span>,</span>
-<span id="cb17-335"><a href="#cb17-335" aria-hidden="true" tabindex="-1"></a>         <span class="at">estimate =</span> <span class="fu">coef</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>],</span>
-<span id="cb17-336"><a href="#cb17-336" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>, <span class="dv">1</span>], <span class="at">upper =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>, <span class="dv">2</span>]),</span>
-<span id="cb17-337"><a href="#cb17-337" aria-hidden="true" tabindex="-1"></a>  <span class="fu">emmeans</span>(fit, <span class="sc">~</span> has_views <span class="sc">|</span> route_type) <span class="sc">|&gt;</span></span>
-<span id="cb17-338"><a href="#cb17-338" aria-hidden="true" tabindex="-1"></a>    <span class="fu">contrast</span>(<span class="at">method =</span> <span class="st">&quot;revpairwise&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-339"><a href="#cb17-339" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summary</span>(<span class="at">infer =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-340"><a href="#cb17-340" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-341"><a href="#cb17-341" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(<span class="at">feature =</span> <span class="fu">paste0</span>(<span class="st">&quot;Views (&quot;</span>, route_type, <span class="st">&quot;)&quot;</span>),</span>
-<span id="cb17-342"><a href="#cb17-342" aria-hidden="true" tabindex="-1"></a>              estimate, <span class="at">lower =</span> lower.CL, <span class="at">upper =</span> upper.CL)</span>
-<span id="cb17-343"><a href="#cb17-343" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-344"><a href="#cb17-344" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span>
-<span id="cb17-345"><a href="#cb17-345" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-346"><a href="#cb17-346" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-347"><a href="#cb17-347" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Waterfalls:** A waterfall raises a trail&#39;s expected rating by <span class="in">`r r2(wf[1], 3)`</span> stars (95% CI <span class="in">`r r2(wf[2], 3)`</span> to <span class="in">`r r2(wf[3], 3)`</span>, p <span class="in">`r fmt_p(wf_p)`</span>), with everything else held constant.</span>
-<span id="cb17-348"><a href="#cb17-348" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Wildlife:** Wildlife adds <span class="in">`r r2(wl[1], 3)`</span> stars (95% CI <span class="in">`r r2(wl[2], 3)`</span> to <span class="in">`r r2(wl[3], 3)`</span>, p <span class="in">`r fmt_p(wl_p)`</span>). That&#39;s a small effect, and the interval is wide enough that it could be zero.</span>
-<span id="cb17-349"><a href="#cb17-349" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Views:** The answer depends on route type, because of the interaction. On an out-and-back, a view is worth <span class="in">`r r2(view_fx$estimate[1], 3)`</span> stars. On a loop it&#39;s worth <span class="in">`r r2(view_fx$estimate[2], 3)`</span>, and on a point-to-point route <span class="in">`r r2(view_fx$estimate[3], 3)`</span>. Neither of those last two is clearly different from zero.</span>
-<span id="cb17-350"><a href="#cb17-350" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-353"><a href="#cb17-353" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-354"><a href="#cb17-354" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-landmarks</span></span>
-<span id="cb17-355"><a href="#cb17-355" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Estimated change in rating from each landmark (95% CI). The views effect is shown separately for each route type because of the interaction.&quot;</span></span>
-<span id="cb17-356"><a href="#cb17-356" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
-<span id="cb17-357"><a href="#cb17-357" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="sc">|&gt;</span></span>
-<span id="cb17-358"><a href="#cb17-358" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">feature =</span> <span class="fu">fct_reorder</span>(feature, estimate),</span>
-<span id="cb17-359"><a href="#cb17-359" aria-hidden="true" tabindex="-1"></a>         <span class="at">highlight =</span> feature <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Views (out and back)&quot;</span>, <span class="st">&quot;Waterfall (any route)&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb17-360"><a href="#cb17-360" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> feature)) <span class="sc">+</span></span>
-<span id="cb17-361"><a href="#cb17-361" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb17-362"><a href="#cb17-362" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper, <span class="at">color =</span> highlight), <span class="at">width =</span> <span class="dv">0</span>, <span class="at">orientation =</span> <span class="st">&quot;y&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
-<span id="cb17-363"><a href="#cb17-363" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> highlight), <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
-<span id="cb17-364"><a href="#cb17-364" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%+.2f&quot;</span>, estimate)), <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">color =</span> ink) <span class="sc">+</span></span>
-<span id="cb17-365"><a href="#cb17-365" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#257de0&quot;</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#a9b3ae&quot;</span>)) <span class="sc">+</span></span>
-<span id="cb17-366"><a href="#cb17-366" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb17-367"><a href="#cb17-367" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Waterfalls and out-and-back views earn the most stars&quot;</span>,</span>
-<span id="cb17-368"><a href="#cb17-368" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Change in expected rating when the landmark is present, all else equal&quot;</span>,</span>
-<span id="cb17-369"><a href="#cb17-369" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Change in average rating (stars)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span></span>
-<span id="cb17-370"><a href="#cb17-370" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb17-371"><a href="#cb17-371" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>()</span>
-<span id="cb17-372"><a href="#cb17-372" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-373"><a href="#cb17-373" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-374"><a href="#cb17-374" aria-hidden="true" tabindex="-1"></a>**The verdict:** The single biggest reward is a view at the end of an out-and-back, at about <span class="in">`r r2(view_fx$estimate[1])`</span> stars. But that only applies to one route type. For a reliable boost on *any* trail, the waterfall is the best landmark at about <span class="in">`r r2(wf[1])`</span> stars. Wildlife comes in last.</span>
-<span id="cb17-375"><a href="#cb17-375" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-376"><a href="#cb17-376" aria-hidden="true" tabindex="-1"></a><span class="fu">## Leveling the Playing Field: Adjusted Park Leaderboards</span></span>
-<span id="cb17-377"><a href="#cb17-377" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-378"><a href="#cb17-378" aria-hidden="true" tabindex="-1"></a>Ranking parks by raw average rating is misleading. A park full of short, flat, scenic walks can look better than a rugged backcountry park only because of the kinds of trails it has, not the experience it offers. The <span class="in">`emmeans`</span> package solves this. It estimates each park&#39;s mean rating for the same average trail, with length, elevation gain, difficulty, route type, and landmarks all held constant. It&#39;s a fair, side-by-side comparison of the parks themselves.</span>
-<span id="cb17-379"><a href="#cb17-379" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-382"><a href="#cb17-382" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-383"><a href="#cb17-383" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: park-emmeans</span></span>
-<span id="cb17-384"><a href="#cb17-384" aria-hidden="true" tabindex="-1"></a>park_em <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> park_name) <span class="sc">|&gt;</span></span>
-<span id="cb17-385"><a href="#cb17-385" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-386"><a href="#cb17-386" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(emmean)) <span class="sc">|&gt;</span></span>
-<span id="cb17-387"><a href="#cb17-387" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">adj_rank =</span> <span class="fu">row_number</span>())</span>
-<span id="cb17-388"><a href="#cb17-388" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-389"><a href="#cb17-389" aria-hidden="true" tabindex="-1"></a>park_raw <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span></span>
-<span id="cb17-390"><a href="#cb17-390" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(park_name) <span class="sc">|&gt;</span></span>
-<span id="cb17-391"><a href="#cb17-391" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">raw_mean =</span> <span class="fu">mean</span>(average_rating), <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-392"><a href="#cb17-392" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(raw_mean)) <span class="sc">|&gt;</span></span>
-<span id="cb17-393"><a href="#cb17-393" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">raw_rank =</span> <span class="fu">row_number</span>())</span>
-<span id="cb17-394"><a href="#cb17-394" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-395"><a href="#cb17-395" aria-hidden="true" tabindex="-1"></a>leader <span class="ot">&lt;-</span> park_em <span class="sc">|&gt;</span> <span class="fu">left_join</span>(park_raw, <span class="at">by =</span> <span class="st">&quot;park_name&quot;</span>)</span>
-<span id="cb17-396"><a href="#cb17-396" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-397"><a href="#cb17-397" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-400"><a href="#cb17-400" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-401"><a href="#cb17-401" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-leaderboard</span></span>
-<span id="cb17-402"><a href="#cb17-402" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Adjusted mean rating for each park (95% CI), with trail length, climb, difficulty, route type, and landmarks held constant.&quot;</span></span>
-<span id="cb17-403"><a href="#cb17-403" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 10</span></span>
-<span id="cb17-404"><a href="#cb17-404" aria-hidden="true" tabindex="-1"></a>leader <span class="sc">|&gt;</span></span>
-<span id="cb17-405"><a href="#cb17-405" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">park =</span> <span class="fu">str_remove</span>(park_name, <span class="st">&quot; National Park$&quot;</span>),</span>
-<span id="cb17-406"><a href="#cb17-406" aria-hidden="true" tabindex="-1"></a>         <span class="at">park =</span> <span class="fu">fct_reorder</span>(park, emmean),</span>
-<span id="cb17-407"><a href="#cb17-407" aria-hidden="true" tabindex="-1"></a>         <span class="at">is_gold =</span> adj_rank <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-408"><a href="#cb17-408" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> emmean, <span class="at">y =</span> park)) <span class="sc">+</span></span>
-<span id="cb17-409"><a href="#cb17-409" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">mean</span>(leader<span class="sc">$</span>emmean), <span class="at">color =</span> muted, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb17-410"><a href="#cb17-410" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower.CL, <span class="at">xmax =</span> upper.CL, <span class="at">color =</span> is_gold), <span class="at">width =</span> <span class="dv">0</span>, <span class="at">orientation =</span> <span class="st">&quot;y&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
-<span id="cb17-411"><a href="#cb17-411" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> is_gold), <span class="at">size =</span> <span class="fl">2.8</span>) <span class="sc">+</span></span>
-<span id="cb17-412"><a href="#cb17-412" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#f47230&quot;</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#257de0&quot;</span>)) <span class="sc">+</span></span>
-<span id="cb17-413"><a href="#cb17-413" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb17-414"><a href="#cb17-414" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste0</span>(<span class="st">&quot;The gold standard: &quot;</span>, <span class="fu">str_remove</span>(gold<span class="sc">$</span>park_name, <span class="st">&quot; National Park$&quot;</span>)),</span>
-<span id="cb17-415"><a href="#cb17-415" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Each park&#39;s expected rating for the same average trail&quot;</span>,</span>
-<span id="cb17-416"><a href="#cb17-416" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Adjusted average rating (stars)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
-<span id="cb17-417"><a href="#cb17-417" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Parks with 10+ rated trails. Dashed line = average across parks. Estimated marginal means from the ANCOVA model.&quot;</span></span>
-<span id="cb17-418"><a href="#cb17-418" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb17-419"><a href="#cb17-419" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>(<span class="dv">11</span>)</span>
-<span id="cb17-420"><a href="#cb17-420" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-421"><a href="#cb17-421" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-422"><a href="#cb17-422" aria-hidden="true" tabindex="-1"></a>How much does adjusting change the rankings? Here&#39;s the top 10 after adjustment, next to each park&#39;s raw rank:</span>
-<span id="cb17-423"><a href="#cb17-423" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-426"><a href="#cb17-426" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-427"><a href="#cb17-427" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: top10</span></span>
-<span id="cb17-428"><a href="#cb17-428" aria-hidden="true" tabindex="-1"></a>leader <span class="sc">|&gt;</span></span>
-<span id="cb17-429"><a href="#cb17-429" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-430"><a href="#cb17-430" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Adjusted rank</span><span class="st">`</span> <span class="ot">=</span> adj_rank,</span>
-<span id="cb17-431"><a href="#cb17-431" aria-hidden="true" tabindex="-1"></a>            <span class="at">Park =</span> park_name,</span>
-<span id="cb17-432"><a href="#cb17-432" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Adjusted mean</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(emmean, <span class="dv">2</span>),</span>
-<span id="cb17-433"><a href="#cb17-433" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Raw mean</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(raw_mean, <span class="dv">2</span>),</span>
-<span id="cb17-434"><a href="#cb17-434" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Raw rank</span><span class="st">`</span> <span class="ot">=</span> raw_rank,</span>
-<span id="cb17-435"><a href="#cb17-435" aria-hidden="true" tabindex="-1"></a>            <span class="at">Trails =</span> n) <span class="sc">|&gt;</span></span>
-<span id="cb17-436"><a href="#cb17-436" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span>
-<span id="cb17-437"><a href="#cb17-437" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-438"><a href="#cb17-438" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-439"><a href="#cb17-439" aria-hidden="true" tabindex="-1"></a>**`r gold$park_name` is the gold standard.** For the same average trail, it has the highest expected rating of any park: <span class="in">`r r2(gold$emmean)`</span> stars (95% CI <span class="in">`r r2(gold$lower.CL)`</span>–<span class="in">`r r2(gold$upper.CL)`</span>). By raw averages it ranks only #<span class="in">`r gold$raw_rank`</span>. Canyonlands&#39; trails run longer than average (median <span class="in">`r r2(median(trails$length_mi[trails$park_name == gold$park_name]), 1)`</span> miles vs. <span class="in">`r r2(median(trails$length_mi), 1)`</span> miles overall), and longer trails tend to get slightly lower ratings. Once the model adjusts for trail length, the park itself stands out. The raw leader, <span class="in">`r raw_gold$park_name`</span>, still does well at #<span class="in">`r raw_gold$adj_rank`</span> after adjustment.</span>
-<span id="cb17-440"><a href="#cb17-440" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-441"><a href="#cb17-441" aria-hidden="true" tabindex="-1"></a>One caution: the top parks&#39; confidence intervals overlap a lot. The data clearly separate the top group from the bottom group, but the exact order within the top five is less certain than a ranked list suggests.</span>
-<span id="cb17-442"><a href="#cb17-442" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-443"><a href="#cb17-443" aria-hidden="true" tabindex="-1"></a><span class="fu">## Auditing the Machinery: Assumption Checks</span></span>
-<span id="cb17-444"><a href="#cb17-444" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-445"><a href="#cb17-445" aria-hidden="true" tabindex="-1"></a>Regression results are only trustworthy if the model&#39;s assumptions hold. Here are the standard diagnostic plots:</span>
-<span id="cb17-446"><a href="#cb17-446" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-449"><a href="#cb17-449" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb17-450"><a href="#cb17-450" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-diagnostics</span></span>
-<span id="cb17-451"><a href="#cb17-451" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Regression diagnostics for the ANCOVA model.&quot;</span></span>
-<span id="cb17-452"><a href="#cb17-452" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 8</span></span>
-<span id="cb17-453"><a href="#cb17-453" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb17-454"><a href="#cb17-454" aria-hidden="true" tabindex="-1"></a>  <span class="at">fitted =</span> <span class="fu">fitted</span>(fit),</span>
-<span id="cb17-455"><a href="#cb17-455" aria-hidden="true" tabindex="-1"></a>  <span class="at">resid =</span> <span class="fu">resid</span>(fit),</span>
-<span id="cb17-456"><a href="#cb17-456" aria-hidden="true" tabindex="-1"></a>  <span class="at">std_resid =</span> <span class="fu">rstandard</span>(fit),</span>
-<span id="cb17-457"><a href="#cb17-457" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_len =</span> <span class="fu">log</span>(trails<span class="sc">$</span>length_mi)</span>
-<span id="cb17-458"><a href="#cb17-458" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-459"><a href="#cb17-459" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-460"><a href="#cb17-460" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(fitted, resid)) <span class="sc">+</span></span>
-<span id="cb17-461"><a href="#cb17-461" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
-<span id="cb17-462"><a href="#cb17-462" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb17-463"><a href="#cb17-463" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted) <span class="sc">+</span></span>
-<span id="cb17-464"><a href="#cb17-464" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Residuals vs fitted&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Linearity &amp; equal variance&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Fitted rating&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Residual&quot;</span>)</span>
-<span id="cb17-465"><a href="#cb17-465" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-466"><a href="#cb17-466" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(<span class="at">sample =</span> std_resid)) <span class="sc">+</span></span>
-<span id="cb17-467"><a href="#cb17-467" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
-<span id="cb17-468"><a href="#cb17-468" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>) <span class="sc">+</span></span>
-<span id="cb17-469"><a href="#cb17-469" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Normal Q-Q&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Normality of errors&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Theoretical quantile&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Standardized residual&quot;</span>)</span>
-<span id="cb17-470"><a href="#cb17-470" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-471"><a href="#cb17-471" aria-hidden="true" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(log_len, resid)) <span class="sc">+</span></span>
-<span id="cb17-472"><a href="#cb17-472" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
-<span id="cb17-473"><a href="#cb17-473" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb17-474"><a href="#cb17-474" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted) <span class="sc">+</span></span>
-<span id="cb17-475"><a href="#cb17-475" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Residuals vs log(length)&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Linearity in the covariate&quot;</span>, <span class="at">x =</span> <span class="st">&quot;log(length, miles)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Residual&quot;</span>)</span>
+<span id="cb17-292"><a href="#cb17-292" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-293"><a href="#cb17-293" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: route-emmeans</span></span>
+<span id="cb17-294"><a href="#cb17-294" aria-hidden="true" tabindex="-1"></a>em_route <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type)</span>
+<span id="cb17-295"><a href="#cb17-295" aria-hidden="true" tabindex="-1"></a>em_route <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb17-296"><a href="#cb17-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-297"><a href="#cb17-297" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(em_route, <span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span>
+<span id="cb17-298"><a href="#cb17-298" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-299"><a href="#cb17-299" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-300"><a href="#cb17-300" aria-hidden="true" tabindex="-1"></a>Loops score <span class="in">`r r2(-lb$estimate, 3)`</span> stars higher than out-and-backs (Tukey-adjusted p <span class="in">`r fmt_p(lb$p.value)`</span>), significant at α = 0.05. Point-to-point routes rank highest overall. Because of the interaction, here&#39;s the comparison split by views:</span>
+<span id="cb17-301"><a href="#cb17-301" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-304"><a href="#cb17-304" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-305"><a href="#cb17-305" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: route-by-views</span></span>
+<span id="cb17-306"><a href="#cb17-306" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit, <span class="sc">~</span> route_type <span class="sc">|</span> has_views), <span class="at">adjust =</span> <span class="st">&quot;tukey&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-307"><a href="#cb17-307" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-308"><a href="#cb17-308" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(contrast <span class="sc">==</span> <span class="st">&quot;out and back - loop&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-309"><a href="#cb17-309" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span>
+<span id="cb17-310"><a href="#cb17-310" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-311"><a href="#cb17-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-312"><a href="#cb17-312" aria-hidden="true" tabindex="-1"></a>Without views, loops win by <span class="in">`r r2(-lb_by_view$estimate[1])`</span> stars (p <span class="in">`r fmt_p(lb_by_view$p.value[1])`</span>); with views, by just <span class="in">`r r2(-lb_by_view$estimate[2])`</span> (p <span class="in">`r fmt_p(lb_by_view$p.value[2])`</span>). Loops are the crowd favorite, especially when there&#39;s no view to reward an out-and-back.</span>
+<span id="cb17-313"><a href="#cb17-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-314"><a href="#cb17-314" aria-hidden="true" tabindex="-1"></a><span class="fu">### What is a landmark worth?</span></span>
+<span id="cb17-315"><a href="#cb17-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-318"><a href="#cb17-318" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-319"><a href="#cb17-319" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: landmarks</span></span>
+<span id="cb17-320"><a href="#cb17-320" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb17-321"><a href="#cb17-321" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">feature =</span> <span class="st">&quot;Waterfall (any route)&quot;</span>,</span>
+<span id="cb17-322"><a href="#cb17-322" aria-hidden="true" tabindex="-1"></a>         <span class="at">estimate =</span> <span class="fu">coef</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>],</span>
+<span id="cb17-323"><a href="#cb17-323" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>, <span class="dv">1</span>], <span class="at">upper =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_waterfallYes&quot;</span>, <span class="dv">2</span>]),</span>
+<span id="cb17-324"><a href="#cb17-324" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">feature =</span> <span class="st">&quot;Wildlife (any route)&quot;</span>,</span>
+<span id="cb17-325"><a href="#cb17-325" aria-hidden="true" tabindex="-1"></a>         <span class="at">estimate =</span> <span class="fu">coef</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>],</span>
+<span id="cb17-326"><a href="#cb17-326" aria-hidden="true" tabindex="-1"></a>         <span class="at">lower =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>, <span class="dv">1</span>], <span class="at">upper =</span> <span class="fu">confint</span>(fit)[<span class="st">&quot;has_wildlifeYes&quot;</span>, <span class="dv">2</span>]),</span>
+<span id="cb17-327"><a href="#cb17-327" aria-hidden="true" tabindex="-1"></a>  <span class="fu">emmeans</span>(fit, <span class="sc">~</span> has_views <span class="sc">|</span> route_type) <span class="sc">|&gt;</span></span>
+<span id="cb17-328"><a href="#cb17-328" aria-hidden="true" tabindex="-1"></a>    <span class="fu">contrast</span>(<span class="at">method =</span> <span class="st">&quot;revpairwise&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-329"><a href="#cb17-329" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summary</span>(<span class="at">infer =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-330"><a href="#cb17-330" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-331"><a href="#cb17-331" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transmute</span>(<span class="at">feature =</span> <span class="fu">paste0</span>(<span class="st">&quot;Views (&quot;</span>, route_type, <span class="st">&quot;)&quot;</span>),</span>
+<span id="cb17-332"><a href="#cb17-332" aria-hidden="true" tabindex="-1"></a>              estimate, <span class="at">lower =</span> lower.CL, <span class="at">upper =</span> upper.CL)</span>
+<span id="cb17-333"><a href="#cb17-333" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-334"><a href="#cb17-334" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb17-335"><a href="#cb17-335" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-336"><a href="#cb17-336" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-337"><a href="#cb17-337" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Waterfalls:** +<span class="in">`r r2(wf[1], 3)`</span> stars (95% CI <span class="in">`r r2(wf[2], 3)`</span> to <span class="in">`r r2(wf[3], 3)`</span>, p <span class="in">`r fmt_p(wf_p)`</span>), all else equal.</span>
+<span id="cb17-338"><a href="#cb17-338" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Wildlife:** +<span class="in">`r r2(wl[1], 3)`</span> stars (95% CI <span class="in">`r r2(wl[2], 3)`</span> to <span class="in">`r r2(wl[3], 3)`</span>, p <span class="in">`r fmt_p(wl_p)`</span>). Small, and possibly zero.</span>
+<span id="cb17-339"><a href="#cb17-339" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Views:** Depends on route type: <span class="in">`r r2(view_fx$estimate[1], 3)`</span> stars on out-and-backs, <span class="in">`r r2(view_fx$estimate[2], 3)`</span> on loops, and <span class="in">`r r2(view_fx$estimate[3], 3)`</span> on point-to-points (the last two not significant).</span>
+<span id="cb17-340"><a href="#cb17-340" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-343"><a href="#cb17-343" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-344"><a href="#cb17-344" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-landmarks</span></span>
+<span id="cb17-345"><a href="#cb17-345" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Estimated change in rating from each landmark (95% CI). The views effect is shown separately for each route type because of the interaction.&quot;</span></span>
+<span id="cb17-346"><a href="#cb17-346" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4.2</span></span>
+<span id="cb17-347"><a href="#cb17-347" aria-hidden="true" tabindex="-1"></a>landmark_tbl <span class="sc">|&gt;</span></span>
+<span id="cb17-348"><a href="#cb17-348" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">feature =</span> <span class="fu">fct_reorder</span>(feature, estimate),</span>
+<span id="cb17-349"><a href="#cb17-349" aria-hidden="true" tabindex="-1"></a>         <span class="at">highlight =</span> feature <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Views (out and back)&quot;</span>, <span class="st">&quot;Waterfall (any route)&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-350"><a href="#cb17-350" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> feature)) <span class="sc">+</span></span>
+<span id="cb17-351"><a href="#cb17-351" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb17-352"><a href="#cb17-352" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper, <span class="at">color =</span> highlight), <span class="at">width =</span> <span class="dv">0</span>, <span class="at">orientation =</span> <span class="st">&quot;y&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb17-353"><a href="#cb17-353" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> highlight), <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
+<span id="cb17-354"><a href="#cb17-354" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">&quot;%+.2f&quot;</span>, estimate)), <span class="at">vjust =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.6</span>, <span class="at">color =</span> ink) <span class="sc">+</span></span>
+<span id="cb17-355"><a href="#cb17-355" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#257de0&quot;</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#a9b3ae&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb17-356"><a href="#cb17-356" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-357"><a href="#cb17-357" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Waterfalls and out-and-back views earn the most stars&quot;</span>,</span>
+<span id="cb17-358"><a href="#cb17-358" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Change in expected rating when the landmark is present, all else equal&quot;</span>,</span>
+<span id="cb17-359"><a href="#cb17-359" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Change in average rating (stars)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span></span>
+<span id="cb17-360"><a href="#cb17-360" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-361"><a href="#cb17-361" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>()</span>
+<span id="cb17-362"><a href="#cb17-362" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-363"><a href="#cb17-363" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-364"><a href="#cb17-364" aria-hidden="true" tabindex="-1"></a>**The verdict:** A view on an out-and-back earns the most (<span class="in">`r r2(view_fx$estimate[1])`</span> stars), but only on that route type. For a boost on *any* trail, waterfalls win (<span class="in">`r r2(wf[1])`</span> stars). Wildlife comes last.</span>
+<span id="cb17-365"><a href="#cb17-365" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-366"><a href="#cb17-366" aria-hidden="true" tabindex="-1"></a><span class="fu">## Leveling the Playing Field: Adjusted Park Leaderboards</span></span>
+<span id="cb17-367"><a href="#cb17-367" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-368"><a href="#cb17-368" aria-hidden="true" tabindex="-1"></a>Raw averages favor parks full of easy, scenic walks. <span class="in">`emmeans`</span> fixes this by estimating each park&#39;s rating for the *same* average trail, holding length, climb, difficulty, route type, and landmarks constant.</span>
+<span id="cb17-369"><a href="#cb17-369" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-372"><a href="#cb17-372" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-373"><a href="#cb17-373" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: park-emmeans</span></span>
+<span id="cb17-374"><a href="#cb17-374" aria-hidden="true" tabindex="-1"></a>park_em <span class="ot">&lt;-</span> <span class="fu">emmeans</span>(fit, <span class="sc">~</span> park_name) <span class="sc">|&gt;</span></span>
+<span id="cb17-375"><a href="#cb17-375" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-376"><a href="#cb17-376" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(emmean)) <span class="sc">|&gt;</span></span>
+<span id="cb17-377"><a href="#cb17-377" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">adj_rank =</span> <span class="fu">row_number</span>())</span>
+<span id="cb17-378"><a href="#cb17-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-379"><a href="#cb17-379" aria-hidden="true" tabindex="-1"></a>park_raw <span class="ot">&lt;-</span> trails <span class="sc">|&gt;</span></span>
+<span id="cb17-380"><a href="#cb17-380" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(park_name) <span class="sc">|&gt;</span></span>
+<span id="cb17-381"><a href="#cb17-381" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">raw_mean =</span> <span class="fu">mean</span>(average_rating), <span class="at">n =</span> <span class="fu">n</span>(), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-382"><a href="#cb17-382" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(raw_mean)) <span class="sc">|&gt;</span></span>
+<span id="cb17-383"><a href="#cb17-383" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">raw_rank =</span> <span class="fu">row_number</span>())</span>
+<span id="cb17-384"><a href="#cb17-384" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-385"><a href="#cb17-385" aria-hidden="true" tabindex="-1"></a>leader <span class="ot">&lt;-</span> park_em <span class="sc">|&gt;</span> <span class="fu">left_join</span>(park_raw, <span class="at">by =</span> <span class="st">&quot;park_name&quot;</span>)</span>
+<span id="cb17-386"><a href="#cb17-386" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-387"><a href="#cb17-387" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-390"><a href="#cb17-390" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-391"><a href="#cb17-391" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-leaderboard</span></span>
+<span id="cb17-392"><a href="#cb17-392" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Adjusted mean rating for each park (95% CI), with trail length, climb, difficulty, route type, and landmarks held constant.&quot;</span></span>
+<span id="cb17-393"><a href="#cb17-393" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 10</span></span>
+<span id="cb17-394"><a href="#cb17-394" aria-hidden="true" tabindex="-1"></a>leader <span class="sc">|&gt;</span></span>
+<span id="cb17-395"><a href="#cb17-395" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">park =</span> <span class="fu">str_remove</span>(park_name, <span class="st">&quot; National Park$&quot;</span>),</span>
+<span id="cb17-396"><a href="#cb17-396" aria-hidden="true" tabindex="-1"></a>         <span class="at">park =</span> <span class="fu">fct_reorder</span>(park, emmean),</span>
+<span id="cb17-397"><a href="#cb17-397" aria-hidden="true" tabindex="-1"></a>         <span class="at">is_gold =</span> adj_rank <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-398"><a href="#cb17-398" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> emmean, <span class="at">y =</span> park)) <span class="sc">+</span></span>
+<span id="cb17-399"><a href="#cb17-399" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">mean</span>(leader<span class="sc">$</span>emmean), <span class="at">color =</span> muted, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb17-400"><a href="#cb17-400" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower.CL, <span class="at">xmax =</span> upper.CL, <span class="at">color =</span> is_gold), <span class="at">width =</span> <span class="dv">0</span>, <span class="at">orientation =</span> <span class="st">&quot;y&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb17-401"><a href="#cb17-401" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">color =</span> is_gold), <span class="at">size =</span> <span class="fl">2.8</span>) <span class="sc">+</span></span>
+<span id="cb17-402"><a href="#cb17-402" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#f47230&quot;</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">&quot;#257de0&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb17-403"><a href="#cb17-403" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-404"><a href="#cb17-404" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste0</span>(<span class="st">&quot;The gold standard: &quot;</span>, <span class="fu">str_remove</span>(gold<span class="sc">$</span>park_name, <span class="st">&quot; National Park$&quot;</span>)),</span>
+<span id="cb17-405"><a href="#cb17-405" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Each park&#39;s expected rating for the same average trail&quot;</span>,</span>
+<span id="cb17-406"><a href="#cb17-406" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Adjusted average rating (stars)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
+<span id="cb17-407"><a href="#cb17-407" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Parks with 10+ rated trails. Dashed line = average across parks. Estimated marginal means from the ANCOVA model.&quot;</span></span>
+<span id="cb17-408"><a href="#cb17-408" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-409"><a href="#cb17-409" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_trail</span>(<span class="dv">11</span>)</span>
+<span id="cb17-410"><a href="#cb17-410" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-411"><a href="#cb17-411" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-412"><a href="#cb17-412" aria-hidden="true" tabindex="-1"></a>The adjusted top 10, next to each park&#39;s raw rank:</span>
+<span id="cb17-413"><a href="#cb17-413" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-416"><a href="#cb17-416" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-417"><a href="#cb17-417" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: top10</span></span>
+<span id="cb17-418"><a href="#cb17-418" aria-hidden="true" tabindex="-1"></a>leader <span class="sc">|&gt;</span></span>
+<span id="cb17-419"><a href="#cb17-419" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-420"><a href="#cb17-420" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Adjusted rank</span><span class="st">`</span> <span class="ot">=</span> adj_rank,</span>
+<span id="cb17-421"><a href="#cb17-421" aria-hidden="true" tabindex="-1"></a>            <span class="at">Park =</span> park_name,</span>
+<span id="cb17-422"><a href="#cb17-422" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Adjusted mean</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(emmean, <span class="dv">2</span>),</span>
+<span id="cb17-423"><a href="#cb17-423" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Raw mean</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(raw_mean, <span class="dv">2</span>),</span>
+<span id="cb17-424"><a href="#cb17-424" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Raw rank</span><span class="st">`</span> <span class="ot">=</span> raw_rank,</span>
+<span id="cb17-425"><a href="#cb17-425" aria-hidden="true" tabindex="-1"></a>            <span class="at">Trails =</span> n) <span class="sc">|&gt;</span></span>
+<span id="cb17-426"><a href="#cb17-426" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span>
+<span id="cb17-427"><a href="#cb17-427" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-428"><a href="#cb17-428" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-429"><a href="#cb17-429" aria-hidden="true" tabindex="-1"></a>**`r gold$park_name` is the gold standard.** Its adjusted rating is <span class="in">`r r2(gold$emmean)`</span> stars (95% CI <span class="in">`r r2(gold$lower.CL)`</span>–<span class="in">`r r2(gold$upper.CL)`</span>), yet it ranks only #<span class="in">`r gold$raw_rank`</span> raw. Its trails run long (median <span class="in">`r r2(median(trails$length_mi[trails$park_name == gold$park_name]), 1)`</span> vs. <span class="in">`r r2(median(trails$length_mi), 1)`</span> miles overall), and longer trails rate slightly lower. The raw leader, <span class="in">`r raw_gold$park_name`</span>, lands #<span class="in">`r raw_gold$adj_rank`</span>. The top parks&#39; intervals overlap, so the exact order at the top is uncertain.</span>
+<span id="cb17-430"><a href="#cb17-430" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-431"><a href="#cb17-431" aria-hidden="true" tabindex="-1"></a><span class="fu">## Auditing the Machinery: Assumption Checks</span></span>
+<span id="cb17-432"><a href="#cb17-432" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-433"><a href="#cb17-433" aria-hidden="true" tabindex="-1"></a>Regression results are only as trustworthy as the model&#39;s assumptions:</span>
+<span id="cb17-434"><a href="#cb17-434" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-437"><a href="#cb17-437" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb17-438"><a href="#cb17-438" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-diagnostics</span></span>
+<span id="cb17-439"><a href="#cb17-439" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Regression diagnostics for the ANCOVA model.&quot;</span></span>
+<span id="cb17-440"><a href="#cb17-440" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 8</span></span>
+<span id="cb17-441"><a href="#cb17-441" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb17-442"><a href="#cb17-442" aria-hidden="true" tabindex="-1"></a>  <span class="at">fitted =</span> <span class="fu">fitted</span>(fit),</span>
+<span id="cb17-443"><a href="#cb17-443" aria-hidden="true" tabindex="-1"></a>  <span class="at">resid =</span> <span class="fu">resid</span>(fit),</span>
+<span id="cb17-444"><a href="#cb17-444" aria-hidden="true" tabindex="-1"></a>  <span class="at">std_resid =</span> <span class="fu">rstandard</span>(fit),</span>
+<span id="cb17-445"><a href="#cb17-445" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_len =</span> <span class="fu">log</span>(trails<span class="sc">$</span>length_mi)</span>
+<span id="cb17-446"><a href="#cb17-446" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-447"><a href="#cb17-447" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-448"><a href="#cb17-448" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(fitted, resid)) <span class="sc">+</span></span>
+<span id="cb17-449"><a href="#cb17-449" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-450"><a href="#cb17-450" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb17-451"><a href="#cb17-451" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted) <span class="sc">+</span></span>
+<span id="cb17-452"><a href="#cb17-452" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Residuals vs fitted&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Linearity &amp; equal variance&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Fitted rating&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Residual&quot;</span>)</span>
+<span id="cb17-453"><a href="#cb17-453" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-454"><a href="#cb17-454" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(<span class="at">sample =</span> std_resid)) <span class="sc">+</span></span>
+<span id="cb17-455"><a href="#cb17-455" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.2</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-456"><a href="#cb17-456" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-457"><a href="#cb17-457" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Normal Q-Q&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Normality of errors&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Theoretical quantile&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Standardized residual&quot;</span>)</span>
+<span id="cb17-458"><a href="#cb17-458" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-459"><a href="#cb17-459" aria-hidden="true" tabindex="-1"></a>p3 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(diag, <span class="fu">aes</span>(log_len, resid)) <span class="sc">+</span></span>
+<span id="cb17-460"><a href="#cb17-460" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">0.9</span>, <span class="at">color =</span> <span class="st">&quot;#257de0&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-461"><a href="#cb17-461" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">&quot;#f47230&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb17-462"><a href="#cb17-462" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> muted) <span class="sc">+</span></span>
+<span id="cb17-463"><a href="#cb17-463" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Residuals vs log(length)&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;Linearity in the covariate&quot;</span>, <span class="at">x =</span> <span class="st">&quot;log(length, miles)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Residual&quot;</span>)</span>
+<span id="cb17-464"><a href="#cb17-464" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-465"><a href="#cb17-465" aria-hidden="true" tabindex="-1"></a>(p1 <span class="sc">+</span> p2) <span class="sc">/</span> p3 <span class="sc">&amp;</span> <span class="fu">theme_trail</span>(<span class="dv">10</span>)</span>
+<span id="cb17-466"><a href="#cb17-466" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb17-467"><a href="#cb17-467" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-468"><a href="#cb17-468" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Linearity: satisfied.** The smoothed lines in both residual plots stay flat at zero.</span>
+<span id="cb17-469"><a href="#cb17-469" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Equal variance: violated.** Ratings cap at 5, so residuals narrow as fitted ratings rise (the stripes come from half-star ratings). Trails with few reviews are also noisier than those with hundreds.</span>
+<span id="cb17-470"><a href="#cb17-470" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Normality: violated, but tolerable.** The Q-Q plot shows a heavy left tail, mostly low-review trails. With 3,000+ trails, the Central Limit Theorem keeps coefficient estimates and confidence intervals reliable.</span>
+<span id="cb17-471"><a href="#cb17-471" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Independence: questionable.** <span class="in">`park_name`</span> absorbs shared park conditions, but the same people often review several trails, and neighboring trails can overlap.</span>
+<span id="cb17-472"><a href="#cb17-472" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-473"><a href="#cb17-473" aria-hidden="true" tabindex="-1"></a>**What this means.** The estimates are reasonable, but these issues likely make p-values somewhat too small, so borderline results like the interaction (p <span class="in">`r fmt_p(p_int)`</span>) deserve caution. The strongest findings (waterfalls, views, park differences) are unlikely to change. Weighted least squares or a mixed model would be natural next steps.</span>
+<span id="cb17-474"><a href="#cb17-474" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-475"><a href="#cb17-475" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Trail Ahead</span></span>
 <span id="cb17-476"><a href="#cb17-476" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-477"><a href="#cb17-477" aria-hidden="true" tabindex="-1"></a>(p1 <span class="sc">+</span> p2) <span class="sc">/</span> p3 <span class="sc">&amp;</span> <span class="fu">theme_trail</span>(<span class="dv">10</span>)</span>
-<span id="cb17-478"><a href="#cb17-478" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb17-479"><a href="#cb17-479" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-480"><a href="#cb17-480" aria-hidden="true" tabindex="-1"></a>Here&#39;s an honest assessment of each assumption:</span>
-<span id="cb17-481"><a href="#cb17-481" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-482"><a href="#cb17-482" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Linearity: mostly satisfied.** The smoothed lines in both residual plots stay flat at zero, so there&#39;s no leftover curve for the model to miss.</span>
-<span id="cb17-483"><a href="#cb17-483" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Equal variance: violated.** Ratings can&#39;t go above 5 stars, so the residuals for top-rated trails are squeezed from above, and the spread narrows as fitted ratings rise. The diagonal stripes in the plot come from ratings being recorded in half-star steps. Review counts add more uneven noise: a 3-star average from 2 reviewers is mostly chance, while a 4.5 from 2,000 reviewers is a stable estimate.</span>
-<span id="cb17-484"><a href="#cb17-484" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Normality: violated, but tolerable.** The Q-Q plot shows a heavy left tail. A few trails are rated far lower than the model expects, almost all of them with very few reviews. With over 3,000 trails, the Central Limit Theorem means coefficient estimates and confidence intervals hold up well against non-normal errors. Prediction intervals for individual trails would not.</span>
-<span id="cb17-485"><a href="#cb17-485" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Independence: questionable.** Trails in the same park share weather, crowds, and management, but <span class="in">`park_name`</span> in the model absorbs much of that shared baseline. Remaining concerns: the same people often review several trails in one trip, and neighboring trails can overlap (one trail&#39;s &quot;loop&quot; is another&#39;s &quot;out-and-back&quot; along the same path). These effects don&#39;t show up in diagnostic plots but probably make the p-values somewhat too small.</span>
-<span id="cb17-486"><a href="#cb17-486" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-487"><a href="#cb17-487" aria-hidden="true" tabindex="-1"></a>**What this means for the conclusions.** The coefficient estimates themselves are still reasonable, but the *p-values* deserve some skepticism. Unequal variance and correlated reviews both tend to make p-values too small, and the borderline results, like the interaction (p <span class="in">`r fmt_p(p_int)`</span>), are the most likely to be affected. The strongest findings (waterfalls, views, and the park differences) are clear enough that these issues are unlikely to overturn them. A natural next step would be weighted least squares, giving trails with more reviews more weight, or a mixed model with a random effect for park.</span>
-<span id="cb17-488"><a href="#cb17-488" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-489"><a href="#cb17-489" aria-hidden="true" tabindex="-1"></a><span class="fu">## The Trail Ahead</span></span>
-<span id="cb17-490"><a href="#cb17-490" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-491"><a href="#cb17-491" aria-hidden="true" tabindex="-1"></a>So what makes a National Park trail elite? Based on more than three thousand trails:</span>
-<span id="cb17-492"><a href="#cb17-492" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-493"><a href="#cb17-493" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A waterfall is the most reliable bonus** on any trail.</span>
-<span id="cb17-494"><a href="#cb17-494" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Views pay off, especially on out-and-backs,** where the view is the reward that makes the walk back feel worth it.</span>
-<span id="cb17-495"><a href="#cb17-495" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Loops have a modest edge over out-and-backs.** Hikers prefer not to retrace their steps, especially when there&#39;s no view waiting at the end.</span>
-<span id="cb17-496"><a href="#cb17-496" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**To judge a park fairly, compare the same kind of trail across parks.** On that measure, <span class="in">`r gold$park_name`</span> is the gold standard. It&#39;s worth a visit even if its raw ratings don&#39;t show it.</span>
-<span id="cb17-497"><a href="#cb17-497" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-498"><a href="#cb17-498" aria-hidden="true" tabindex="-1"></a>*All code for this analysis is shown above. Use the &quot;Code&quot; menu at the top of the page to view or copy the full source.*</span>
+<span id="cb17-477"><a href="#cb17-477" aria-hidden="true" tabindex="-1"></a>So what makes a National Park trail elite?</span>
+<span id="cb17-478"><a href="#cb17-478" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-479"><a href="#cb17-479" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**A waterfall is the most reliable bonus** on any trail.</span>
+<span id="cb17-480"><a href="#cb17-480" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Views pay off, especially on out-and-backs,** where they make the walk back worth it.</span>
+<span id="cb17-481"><a href="#cb17-481" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Loops have a modest edge** over out-and-backs.</span>
+<span id="cb17-482"><a href="#cb17-482" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compare parks on equal footing,** and <span class="in">`r gold$park_name`</span> is the gold standard.</span>
+<span id="cb17-483"><a href="#cb17-483" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-484"><a href="#cb17-484" aria-hidden="true" tabindex="-1"></a>*All code is shown above; use the &quot;Code&quot; menu at the top to view or copy the full source.*</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
